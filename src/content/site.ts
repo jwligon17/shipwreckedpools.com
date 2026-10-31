@@ -884,6 +884,16 @@ export const site = {
           answer:
             "We visit your pool on site and confirm technician availability before setting your first service date. If initial cleanup is needed, it is charged as a one-time or green-to-clean service. For new weekly-service customers, routine chemicals are billed separately. After each visit, you receive an After Service Pool Report through Skimmer.",
         },
+        {
+          question: "What affects the price of weekly pool service?",
+          answer:
+            "A quote depends on the service address and route fit, pool size and features, current water and surface condition, debris exposure, equipment and access conditions, and whether the pool needs separately quoted cleanup, filter work, or repair before routine service begins. We review those factors before confirming the recurring-service price rather than publishing a one-size-fits-all rate.",
+        },
+        {
+          question: "What should a new pool owner know before weekly service begins?",
+          answer:
+            "Share the service address, any available equipment or maintenance information, the pool's current condition, access details, and recent photos when possible. We review the starting condition, explain what belongs in routine weekly care, identify separately quoted corrective needs, confirm route availability, and set expectations for service reports and communication.",
+        },
       ],
       relatedServices: ["filter-cleaning", "pump-repair-and-installation", "one-time-cleans", "algae-removal"],
       ctaTitle: "Ready to hand off weekly pool care?",

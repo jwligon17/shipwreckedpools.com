@@ -79,14 +79,17 @@ export default function LocationsPage() {
         <div className="container-page relative z-10 flex min-h-[clamp(19.5rem,48vh,25rem)] items-center justify-center pb-6 pt-[calc(var(--header-stack-height)+1.2rem)] md:min-h-[clamp(21rem,45vh,23.5rem)] md:pb-8 md:pt-[calc(var(--header-stack-height)+1.45rem)]">
           <div className="mx-auto max-w-5xl text-center">
             <h1 className="text-balance font-sans text-[2.65rem] font-extrabold leading-[0.9] tracking-[-0.035em] text-white md:text-[4rem] lg:text-[5.1rem]">
-              Your Pool is our Pool
+              Pool Service Areas in Abilene and Nearby Communities
             </h1>
             <div className="mx-auto mt-4 h-[2px] w-20 rounded-full bg-gradient-to-r from-light-blue/85 via-white/80 to-pink/75" aria-hidden="true" />
-            <p className="mx-auto mt-5 max-w-3xl text-base leading-relaxed text-white/90 md:text-lg">
+            <p className="mx-auto mt-5 max-w-3xl text-xl font-semibold leading-tight text-white md:text-2xl">
+              Your Pool is our Pool
+            </p>
+            <p className="mx-auto mt-3 max-w-3xl text-base leading-relaxed text-white/90 md:text-lg">
               Proudly serving Abilene neighborhoods and nearby communities with pool care that feels personal, local, and dependable.
             </p>
             <p className="mx-auto mt-3 max-w-3xl text-sm leading-relaxed text-white/80 md:text-[0.95rem]">
-              Choose your service area to learn how Shipwrecked Pools supports homeowners near you.
+              Choose your service area to learn about available pool care, then share your address so we can confirm route fit and current availability.
             </p>
           </div>
         </div>

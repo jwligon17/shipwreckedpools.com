@@ -53,6 +53,66 @@ export default function ServicesPage() {
         detailLinksOnly
       />
 
+      <section className="border-b border-line/60 bg-white py-12 md:py-16" aria-labelledby="choose-service-heading">
+        <div className="container-page">
+          <div className="mx-auto max-w-4xl text-center">
+            <p className="section-label justify-center">Choose the Right Service</p>
+            <h2 id="choose-service-heading" className="mt-2 text-balance font-sans text-[2rem] font-extrabold leading-[0.95] tracking-[-0.03em] text-navy md:text-[3rem]">
+              Start with what your pool needs now
+            </h2>
+            <p className="mx-auto mt-4 max-w-3xl text-base leading-relaxed text-ink-muted md:text-lg">
+              Ongoing maintenance, corrective cleanup, commercial care, and equipment concerns follow different service paths. Choose the closest match and we will confirm the supported scope before work begins.
+            </p>
+          </div>
+
+          <div className="mx-auto mt-8 grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                title: "Ongoing weekly care",
+                body: "Recurring residential cleaning, water testing, chemical adjustment, equipment observations, and service reports.",
+                href: "/services/weekly-services",
+                label: "Explore weekly pool service",
+                slug: "weekly-services",
+              },
+              {
+                title: "Cleanup and recovery",
+                body: "One-time cleaning for catch-up needs or a separate recovery plan when algae or green water requires correction.",
+                href: "/services/one-time-cleans",
+                label: "Compare one-time cleaning options",
+                slug: "one-time-cleans",
+              },
+              {
+                title: "Commercial pool care",
+                body: "Property-specific recurring cleaning, reporting, access coordination, and communication for hotels and apartments.",
+                href: "/services/hotel-apartment-pool-cleaning",
+                label: "Explore commercial pool cleaning",
+                slug: "hotel-apartment-pool-cleaning",
+              },
+              {
+                title: "Equipment and repairs",
+                body: "Assessment-led help for pump, filter, valve, plumbing, circulation, and other accessible equipment concerns.",
+                href: "/services/pool-equipment-repair",
+                label: "Explore pool equipment repair",
+                slug: "pool-equipment-repair",
+              },
+            ].map((option) => (
+              <article key={option.title} className="flex h-full flex-col rounded-[1.25rem] border border-line/75 bg-light-blue-soft/25 p-5 shadow-[0_12px_26px_rgba(11,30,75,0.07)]">
+                <h3 className="text-xl font-bold leading-tight text-navy">{option.title}</h3>
+                <p className="mt-3 grow text-sm leading-relaxed text-ink-muted">{option.body}</p>
+                <Link
+                  href={option.href}
+                  data-analytics-service-cta={option.slug}
+                  data-analytics-placement="services_hub_selector"
+                  className="focus-ring mt-5 font-semibold text-navy underline decoration-light-blue underline-offset-4 transition hover:decoration-navy"
+                >
+                  {option.label}
+                </Link>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="border-b border-line/60 bg-light-blue-soft/25 py-12 md:py-16">
         <div className="container-page">
           <div className="mx-auto max-w-4xl text-center">

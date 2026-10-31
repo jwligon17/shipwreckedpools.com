@@ -87,6 +87,18 @@ export default function HomePage() {
                 />
               ))}
             </div>
+            <p className="mx-auto mt-5 max-w-3xl text-center text-sm leading-relaxed text-ink-muted md:text-base">
+              Need recurring care for a hotel, apartment community, or multifamily property? Explore our{" "}
+              <Link
+                href="/services/hotel-apartment-pool-cleaning"
+                data-analytics-service-cta="hotel-apartment-pool-cleaning"
+                data-analytics-placement="home_commercial_clients"
+                className="focus-ring font-semibold text-navy underline decoration-light-blue underline-offset-4 transition hover:decoration-navy"
+              >
+                commercial pool cleaning service in Abilene
+              </Link>
+              .
+            </p>
             <div className="absolute inset-x-0 bottom-0 h-[4px] rounded-full bg-navy" aria-hidden="true" />
           </div>
         </div>

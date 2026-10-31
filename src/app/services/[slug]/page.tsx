@@ -125,6 +125,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Se
   const isPumpRepairAndInstallationPage = slug === "pump-repair-and-installation";
   const isShipShapeReviewPage = slug === "ship-shape-pool-review";
   const isChemicalDeliveryPage = slug === "free-pool-chemical-delivery";
+  const isCommercialServicePage = slug === "hotel-apartment-pool-cleaning";
   const useUpdatedServiceLayout =
     isWeeklyServicesPage ||
     isBiWeeklyServicesPage ||
@@ -368,7 +369,9 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Se
               <article className="relative overflow-hidden rounded-[1.7rem] border border-line bg-white p-6 shadow-[0_16px_34px_rgba(11,30,75,0.08)] md:p-7">
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,rgba(169,221,245,0.7)_0%,rgba(11,30,75,0.7)_100%)]" aria-hidden="true" />
                 <p className="section-label">Problem</p>
-                <h3 className="mt-3 text-[1.55rem] font-semibold leading-tight text-navy md:text-[1.8rem]">Where homeowners get stuck</h3>
+                <h3 className="mt-3 text-[1.55rem] font-semibold leading-tight text-navy md:text-[1.8rem]">
+                  {isCommercialServicePage ? "Where property teams get stuck" : "Where homeowners get stuck"}
+                </h3>
                 <p className="mt-3 text-[0.98rem] leading-relaxed text-ink-muted md:text-[1.02rem]">{service.problemStatement}</p>
               </article>
               <article className="relative overflow-hidden rounded-[1.7rem] border border-line bg-[linear-gradient(170deg,#ffffff_0%,#f0f9ff_100%)] p-6 shadow-[0_16px_34px_rgba(11,30,75,0.08)] md:p-7">
@@ -905,7 +908,14 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Se
         </div>
       </section>
 
-      <HomeReviewsCarouselSection />
+      <HomeReviewsCarouselSection
+        title={isCommercialServicePage ? "Customer Reviews" : undefined}
+        supportingLine={
+          isCommercialServicePage
+            ? "Read verified Google feedback about Shipwrecked Pools. Commercial service scope is quoted for each property rather than inferred from residential service examples."
+            : undefined
+        }
+      />
 
       <section className="container-page py-16 md:py-24">
         <div className="mx-auto max-w-6xl overflow-hidden rounded-[1.55rem] border border-[#9bc8df]/35 bg-[#06153a] shadow-[0_30px_62px_rgba(5,18,46,0.3)]">

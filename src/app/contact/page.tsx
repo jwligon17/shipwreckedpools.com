@@ -8,7 +8,7 @@ export const metadata = {
   title: "Get a Pool Service Quote in Abilene, TX",
   alternates: { canonical: "/contact" },
   description:
-    "Call or text Shipwrecked Pools for weekly service, green-to-clean help, filter cleaning, and pool care quotes in Abilene.",
+    "Request residential or commercial pool service in Abilene, including weekly care, cleanup, filter support, and hotel or apartment pool cleaning.",
 };
 
 export default function ContactPage() {
@@ -28,7 +28,7 @@ export default function ContactPage() {
         <section className="mx-auto mb-6 w-full max-w-4xl rounded-[1.25rem] border border-line/80 bg-light-blue-soft/45 px-5 py-4 md:px-6 md:py-5">
           <h2 className="text-[1.15rem] font-semibold text-navy md:text-[1.25rem]">What to Send With Your Quote Request</h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-muted md:text-[0.96rem]">
-            Include your service address, pool condition, and what help you need most (weekly service, algae cleanup, filter support, or a one-time clean). Shipwrecked Pools serves Abilene and surrounding service areas, responds quickly, and offers call or text support right away.
+            Include your service address, pool condition, and what help you need most (weekly service, algae cleanup, filter support, a one-time clean, or commercial care). Hotel, apartment, and property-management requests should also include the property type, requested frequency, access requirements, designated contacts, and reporting needs. Shipwrecked Pools serves Abilene and surrounding service areas, responds quickly, and offers call or text support right away.
           </p>
           <div className="mt-3 flex flex-wrap gap-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-navy">
             <span className="rounded-full border border-line bg-white px-3 py-1">100% Money-Back Guarantee</span>

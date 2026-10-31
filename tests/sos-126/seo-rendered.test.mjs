@@ -211,9 +211,11 @@ async function get(route) {
 }
 
 let sitemapUrls;
+let sitemapXml;
 before(async () => {
   const sitemap = await get("/sitemap.xml"); // An unavailable server is a failure, never a skipped check.
   assert.equal(sitemap.status, 200, "Local production sitemap must return 200");
+  sitemapXml = sitemap.html;
   sitemapUrls = [...sitemap.html.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => decode(url));
 });
 
@@ -221,6 +223,7 @@ test("sitemap preserves every intended canonical and excludes the payment redire
   assert.deepEqual([...sitemapUrls].sort(), indexableRoutes.map(canonical).sort());
   assert.ok(!sitemapUrls.includes(canonical(`/services/${legacyService[0]}`)));
   assert.ok(!sitemapUrls.includes(`${origin}/pay-now`));
+  assert.doesNotMatch(sitemapXml, /<lastmod>/, "Sitemap must not claim a build-time modification date for every route");
 });
 
 async function page(route, expectedTitle) {
@@ -253,7 +256,10 @@ async function page(route, expectedTitle) {
 }
 
 test("homepage keeps its exact approved title and shared Organization", async () => {
-  await page("/", homeTitle);
+  const { html } = await page("/", homeTitle);
+  const commercialLink = tags(html, "a").find((tag) => tag.href === "/services/hotel-apartment-pool-cleaning");
+  assert.ok(commercialLink, "homepage commercial proof must link to the commercial service");
+  assert.equal(commercialLink["data-analytics-placement"], "home_commercial_clients");
 });
 for (const [route, title] of hubs) {
   test(`hub ${route}: 200, self-canonical, sitemap, title and Organization`, async () => {
@@ -314,9 +320,11 @@ test("Batch 2 service pages preserve distinct audiences, supported scope, limita
         "hotels, apartment communities, and multifamily properties",
         "property managers", "recurring commercial pool-cleaning plan",
         "owner or operator retains regulatory", "custom scope and quote",
+        "Where property teams get stuck", "Customer Reviews",
         "What should I send with a hotel or apartment pool-cleaning quote request?",
       ],
       forbidden: [
+        "Where homeowners get stuck", "Why Homeowners Trust Shipwrecked Pools",
         "guaranteed compliance", "lifeguard services", "pool management",
         "24/7 emergency", "fixed commercial pricing", "engineering services",
       ],
@@ -558,7 +566,8 @@ test("services hub discovers the expansion without changing homepage service pri
   assert.deepEqual(contents(hub, "h1"), ["Pool Cleaning, Repair & Remodeling in Abilene, TX"]);
   const hubLinks = tags(hub, "a");
   for (const href of expansionRoutes) {
-    const link = hubLinks.find((tag) => tag.href === href);
+    const link = hubLinks.find((tag) =>
+      tag.href === href && tag["data-analytics-placement"] === "services_hub_expansion");
     assert.ok(link, `/services must discover ${href}`);
     assert.equal(link["data-analytics-placement"], "services_hub_expansion");
   }
@@ -573,10 +582,24 @@ test("services hub discovers the expansion without changing homepage service pri
   assert.ok(!hubLinks.some((tag) => tag.href === "/services/pool-repair"),
     "/services must not introduce a duplicative generic pool-repair route");
   assert.ok(!hubLinks.some((tag) => tag.href === "/services/bi-weekly-services"));
+  for (const href of [
+    "/services/weekly-services",
+    "/services/one-time-cleans",
+    "/services/hotel-apartment-pool-cleaning",
+    "/services/pool-equipment-repair",
+  ]) {
+    const selectorLink = hubLinks.find((tag) =>
+      tag.href === href && tag["data-analytics-placement"] === "services_hub_selector");
+    assert.ok(selectorLink, `/services selector must link to ${href}`);
+  }
 
   const homeLinks = tags(stripScripts((await get("/")).html), "a").map((tag) => tag.href);
   for (const href of expansionRoutes) {
-    assert.ok(!homeLinks.includes(href), `homepage must not elevate expansion route ${href}`);
+    if (href === "/services/hotel-apartment-pool-cleaning") {
+      assert.ok(homeLinks.includes(href), "homepage must connect commercial proof to the commercial service");
+    } else {
+      assert.ok(!homeLinks.includes(href), `homepage must not elevate expansion route ${href}`);
+    }
   }
   for (const href of [
     "/services/weekly-services", "/services/algae-removal", "/services/acid-wash",
@@ -806,6 +829,9 @@ test("Package A deepens revenue-page intent without collapsing service distincti
         "When might more frequent attention be appropriate?",
         "How is weekly service different from one-time cleaning?",
         "Are corrective repairs included in weekly service?",
+        "What happens when I start or switch to weekly pool service?",
+        "What affects the price of weekly pool service?",
+        "What should a new pool owner know before weekly service begins?",
         "routine chemicals are billed separately",
         "After Service Pool Report",
       ],
@@ -1374,6 +1400,29 @@ test("public discovery pages offer weekly service without linking to legacy biwe
     const links = tags(stripScripts(response.html), "a").map((tag) => tag.href);
     assert.ok(links.includes("/services/weekly-services"), `${route} must retain weekly service discovery`);
   }
+});
+test("locations hub keeps the brand line while leading with service-area intent", async () => {
+  const response = await get("/locations");
+  const html = stripScripts(response.html);
+  assert.deepEqual(contents(html, "h1"), ["Pool Service Areas in Abilene and Nearby Communities"]);
+  const visibleText = text(html);
+  assert.ok(visibleText.includes("Your Pool is our Pool"));
+  assert.ok(visibleText.includes("share your address"));
+  assert.ok(visibleText.includes("confirm route fit and current availability"));
+});
+test("contact quote guidance supports residential and commercial requests without changing the form", async () => {
+  const response = await get("/contact");
+  const html = stripScripts(response.html);
+  const visibleText = text(html);
+  for (const phrase of [
+    "Hotel, apartment, and property-management requests",
+    "requested frequency",
+    "designated contacts",
+    "reporting needs",
+  ]) {
+    assert.ok(visibleText.includes(phrase), `/contact must explain: ${phrase}`);
+  }
+  assert.equal(tags(html, "form").length, 1, "/contact must preserve one quote form");
 });
 for (const [slug, name, hasSeoTitle] of locations) {
   test(`location ${slug}: canonical, title and shared Organization`, async () => {
