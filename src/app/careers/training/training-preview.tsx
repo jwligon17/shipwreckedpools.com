@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { ChapterOneLesson } from "./chapter-one-lesson";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ChapterLesson } from "./chapter-one-lesson";
+import { chapterTwoQuestions } from "./chapter-two-content";
 
 const parts = [
   { title: "Company Foundations", chapters: ["The Shipwrecked Standard", "Safety and Risk Management", "Daily Preparation and Route Management"] },
@@ -16,7 +17,8 @@ const parts = [
 
 type Question = { id: string; text: string; options: string[]; correct: string; seconds: number };
 type Answer = { id: string; text: string; selection: string | null; correct: boolean; elapsed: number; limit: number };
-type Attempt = { kind: "Initial" | "Refresher"; date: string; score: number; answers: Answer[] };
+type ChapterNumber = 1 | 2;
+type Attempt = { chapter: ChapterNumber; kind: "Initial" | "Refresher"; date: string; score: number; answers: Answer[] };
 const mockQuestions: Question[] = [
   {
     "id": "demo-1",
@@ -89,7 +91,12 @@ function Notice({ children }: { children: React.ReactNode }) {
 }
 
 export function EmployeePreview() {
-  const [reviewed, setReviewed] = useState(false);
+  const [activeChapter, setActiveChapter] = useState<ChapterNumber>(1);
+  const [reviewedByChapter,setReviewedByChapter] = useState<Record<ChapterNumber,boolean>>({1:false,2:false});
+  const reviewed=reviewedByChapter[activeChapter];
+  const setReviewedOne=useCallback((done:boolean)=>setReviewedByChapter(old=>old[1]===done?old:{...old,1:done}),[]);
+  const setReviewedTwo=useCallback((done:boolean)=>setReviewedByChapter(old=>old[2]===done?old:{...old,2:done}),[]);
+  const questionBank=activeChapter===1?mockQuestions:chapterTwoQuestions;
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<Answer[]>([]);
@@ -98,18 +105,30 @@ export function EmployeePreview() {
   const [kind, setKind] = useState<Attempt["kind"]>("Initial");
   const [stage, setStage] = useState<"idle" | "test" | "results">("idle");
   const [historyOpen, setHistoryOpen] = useState(false);
-  const lesson = useRef<HTMLElement>(null);
+  const lessonOne = useRef<HTMLElement>(null);
+  const lessonTwo = useRef<HTMLElement>(null);
+  function openLesson(chapter:ChapterNumber) {
+    (chapter===1?lessonOne:lessonTwo).current?.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function chooseChapter(chapter:ChapterNumber,scroll=false) {
+    if(stage==="test")return;
+    setActiveChapter(chapter);
+    setStage(attempts.some(a=>a.chapter===chapter)?"results":"idle");
+    if(scroll)window.requestAnimationFrame(()=>openLesson(chapter));
+  }
   const assessment = useRef<HTMLElement>(null);
   function openAssessment() { assessment.current?.scrollIntoView({behavior:"smooth",block:"start"}); }
   const startAt = useRef(0);
   const answered = useRef(false);
-  const latest = attempts.at(-1);
+  const latest = attempts.filter(a=>a.chapter===activeChapter).at(-1);
+  const testedCount=([1,2] as const).filter(ch=>attempts.some(a=>a.chapter===ch)).length;
+  const reviewedCount=Number(reviewedByChapter[1])+Number(reviewedByChapter[2]);
   const refreshers = attempts.filter(a => a.kind === "Refresher");
   const question = questions[index];
 
   function startTest(type: Attempt["kind"]) {
     if(!reviewed)return;
-    const next = shuffle(mockQuestions).map(q => ({ ...q, options: shuffle(q.options) }));
+    const next = shuffle(questionBank).map(q => ({ ...q, options: shuffle(q.options) }));
     setQuestions(next); setAnswers([]); setIndex(0); setKind(type); setRemaining(next[0].seconds * 1000);
     answered.current = true; setStage("test");
     window.requestAnimationFrame(openAssessment);
@@ -124,7 +143,7 @@ export function EmployeePreview() {
     const nextAnswers = [...answers, result]; setAnswers(nextAnswers);
     if (index + 1 === questions.length) {
       const score = Math.round(100 * nextAnswers.filter(a => a.correct).length / nextAnswers.length);
-      setAttempts(old => [...old, { kind, date: new Date().toISOString(), score, answers: nextAnswers }]); setStage("results");
+      setAttempts(old => [...old, { chapter:activeChapter, kind, date: new Date().toISOString(), score, answers: nextAnswers }]); setStage("results");
       window.requestAnimationFrame(openAssessment);
     } else {
       setIndex(index + 1); setRemaining(questions[index + 1].seconds * 1000);
@@ -154,10 +173,13 @@ export function EmployeePreview() {
       <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_20rem]">
         <section className={panel + " p-5 md:p-6"}>
           <h2 className="text-lg font-extrabold">Ready to learn?</h2>
-          <p className="mt-2 text-sm text-[#52667a]">Start with Chapter 1. Learn at your own speed, then take the timed test when you're ready.</p>
+          <p className="mt-2 text-sm text-[#52667a]">Choose a chapter. Learn at your own speed, then take the timed test when you’re ready.</p>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2" aria-label="Choose chapter">
+            {([1,2] as const).map(chapter=><button key={chapter} type="button" disabled={stage==="test"} aria-pressed={activeChapter===chapter} onClick={()=>chooseChapter(chapter)} className={"rounded-xl border p-3 text-left transition disabled:opacity-50 "+(activeChapter===chapter?"border-[#366da9] bg-[#eaf2fa]":"border-[#dfe7ef] bg-white hover:bg-[#f5f9fc]")}><span className="block text-xs font-bold text-[#366da9]">Chapter {chapter}</span><span className="mt-1 block text-sm font-extrabold">{parts[0].chapters[chapter-1]}</span></button>)}
+          </div>
           <div className="mt-4 flex flex-wrap gap-2">
-            <button type="button" disabled={stage==="test"} className={buttonPrimary} onClick={() => lesson.current?.scrollIntoView({behavior:"smooth",block:"start"})}>{reviewed ? "Review Chapter 1" : "Start / continue Chapter 1"} →</button>
-            <button type="button" className={buttonSecondary} onClick={openAssessment}>Chapter 1 assessment</button>
+            <button type="button" disabled={stage==="test"} className={buttonPrimary} onClick={()=>openLesson(activeChapter)}>{reviewed?"Review":"Start / continue"} Chapter {activeChapter} →</button>
+            <button type="button" className={buttonSecondary} onClick={openAssessment}>Chapter {activeChapter} assessment</button>
           </div>
         </section>
         <section className={panel + " p-5"}>
@@ -169,13 +191,16 @@ export function EmployeePreview() {
           <p className="mt-2 text-xs text-[#52667a]">Sign-in isn't connected in this preview.</p>
         </section>
       </div>
-      <section ref={lesson} hidden={stage === "test"} className={panel + " mt-8 scroll-mt-36 overflow-hidden"}>
-        <ChapterOneLesson onReviewedChange={setReviewed} onOpenAssessment={openAssessment}/>
+      <section ref={lessonOne} hidden={stage==="test"||activeChapter!==1} className={panel + " mt-8 scroll-mt-36 overflow-hidden"}>
+        <ChapterLesson chapter={1} onReviewedChange={setReviewedOne} onOpenAssessment={openAssessment}/>
       </section>
-      <section ref={assessment} aria-labelledby="chapter-one-assessment" className={panel + " mt-10 scroll-mt-36 overflow-hidden border-[#b9cce0]"}>
-        <div className="border-b border-[#dfe7ef] bg-[#123654] px-5 py-5 text-white md:px-7"><p className="text-xs font-bold uppercase tracking-wide text-[#c4d9ed]">Chapter 1 · Timed test</p><h2 id="chapter-one-assessment" className="mt-1 text-2xl font-extrabold text-white">Assessment</h2><p className="mt-1 text-sm text-[#e4eef7]">This is separate from the training activities.</p></div>
+      <section ref={lessonTwo} hidden={stage==="test"||activeChapter!==2} className={panel + " mt-8 scroll-mt-36 overflow-hidden"}>
+        <ChapterLesson chapter={2} onReviewedChange={setReviewedTwo} onOpenAssessment={openAssessment}/>
+      </section>
+      <section ref={assessment} aria-labelledby="chapter-assessment" className={panel + " mt-10 scroll-mt-36 overflow-hidden border-[#b9cce0]"}>
+        <div className="border-b border-[#dfe7ef] bg-[#123654] px-5 py-5 text-white md:px-7"><p className="text-xs font-bold uppercase tracking-wide text-[#c4d9ed]">Chapter {activeChapter} · Timed test</p><h2 id="chapter-assessment" className="mt-1 text-2xl font-extrabold text-white">Assessment</h2><p className="mt-1 text-sm text-[#e4eef7]">This is separate from the training activities.</p></div>
         <div className="p-5 md:p-7">
-          {stage === "idle" && <><h3 className="text-lg font-extrabold">Ready to test what you know?</h3><p className="mt-1 text-sm text-[#52667a]">Answer 3 practice questions, one at a time. Each has a timer. You’ll see your score and how long you took at the end.</p><button disabled={!reviewed} onClick={() => startTest("Initial")} className={buttonPrimary + " mt-4"}>Start practice test</button>{!reviewed && <p className="mt-2 text-xs text-[#52667a]">Finish Chapter 1 before starting the test.</p>}</>}
+          {stage === "idle" && <><h3 className="text-lg font-extrabold">Ready to test what you know?</h3><p className="mt-1 text-sm text-[#52667a]">Answer {questionBank.length} practice questions, one at a time. Each has a timer. You’ll see your score and how long you took at the end.</p><button disabled={!reviewed} onClick={() => startTest("Initial")} className={buttonPrimary + " mt-4"}>Start practice test</button>{!reviewed && <p className="mt-2 text-xs text-[#52667a]">Finish Chapter {activeChapter} before starting the test.</p>}</>}
           {stage === "test" && question && <>
             <div className="flex items-center justify-between gap-3"><p className="text-sm font-bold">Question {index + 1} of {questions.length}</p><span aria-live="off" className={"rounded-full px-3 py-1 text-sm font-extrabold tabular-nums " + (remaining <= 5000 ? "bg-[#fff2d5] text-[#805710]" : "bg-[#eaf2fa] text-[#123654]")}>{Math.ceil(remaining / 1000)} sec</span></div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#e9eff5]"><div className="h-full rounded-full bg-[#366da9]" style={{width: String(Math.max(0, remaining / (question.seconds * 1000) * 100)) + "%"}}/></div>
@@ -185,6 +210,7 @@ export function EmployeePreview() {
           {stage === "results" && latest && <div>
             <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-xl font-extrabold">Practice test complete</h3><p className="text-sm text-[#52667a]">{latest.kind} · {dateTime(latest.date)}</p></div><span className="rounded-xl bg-[#eaf2fa] px-5 py-3 text-2xl font-extrabold">{latest.score}%</span></div>
             <div className="mt-4 divide-y divide-[#e9eff5] rounded-xl border border-[#dfe7ef]">{latest.answers.map((a,i) => <div key={a.id} className="flex flex-wrap justify-between gap-2 p-3 text-sm"><div className="min-w-0 flex-1"><p className="font-semibold">{i+1}. {a.text}</p><p className="mt-1 text-xs text-[#52667a]">{a.selection ?? "No answer — timed out"}</p></div><div className="shrink-0 text-right"><p className={a.correct ? "font-bold text-[#216943]" : "font-bold text-[#9b5420]"}>{a.correct ? "Correct" : a.selection ? "Incorrect" : "Timeout"}</p><p className="text-xs tabular-nums text-[#52667a]">{(a.elapsed / 1000).toFixed(1)}s / {a.limit}s</p></div></div>)}</div>
+            {activeChapter===2&&latest.score!==100&&<p className="mt-3 rounded-lg bg-[#fff5e2] p-3 text-sm font-semibold text-[#805710]">Review any missed safety rules before trying again. This practice score is not permission to work on equipment.</p>}
             <button disabled={!reviewed} onClick={() => startTest("Refresher")} className={buttonPrimary + " mt-4"}>Take practice refresher</button><p className="mt-2 text-xs text-[#52667a]">See your refresher scores when you open Part 1. These are practice scores.</p>
           </div>}
         </div>
@@ -203,20 +229,23 @@ export function EmployeePreview() {
             </summary>
             <div className="border-t border-[#dfe7ef] px-4 md:px-6">
                 <div className="grid grid-cols-3 gap-2.5 border-b border-[#e9eff5] py-4 md:gap-5">
-                  <Stat icon="✓" label="Reviewed" value={(isFirst && reviewed ? "1" : "0") + " / " + part.chapters.length} active={isFirst && reviewed}/>
-                  <Stat icon="◎" label="Tested" value={isFirst && latest ? latest.score + "%" : "Not tested"} detail={isFirst && latest ? dateTime(latest.date) : "0 / " + part.chapters.length} active={isFirst && !!latest}/>
+                  <Stat icon="✓" label="Reviewed" value={String(isFirst?reviewedCount:0) + " / " + part.chapters.length} active={isFirst && reviewedCount>0}/>
+                  <Stat icon="◎" label="Tested" value={isFirst && testedCount ? testedCount+" / "+part.chapters.length : "Not tested"} detail={isFirst && testedCount ? "Scores below" : "0 / " + part.chapters.length} active={isFirst && testedCount>0}/>
                   <Stat icon="↻" label="Refreshers" value={String(isFirst ? refreshers.length : 0)} detail={isFirst && refreshers.length ? "Expand history below" : undefined} active={isFirst && refreshers.length > 0}/>
                 </div>
               {part.chapters.map((name, offset) => {
                 const number = part.start + offset;
+                const available=number===1||number===2;
+                const chapterLast=attempts.filter(a=>a.chapter===number).at(-1);
+                const chapterRefresherCount=refreshers.filter(a=>a.chapter===number).length;
                 return <div key={number} className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e9eff5] py-4 last:border-0">
-                  <div className="flex items-center gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#eaf2fa] text-sm font-extrabold">{number}</span><div><p className="text-sm font-bold">{name}</p><p className="mt-0.5 text-xs text-[#52667a]">{number === 1 ? (reviewed ? "Preview reviewed" : "Interactive lesson · preview") : "Planned"}</p></div></div>
-                  {number === 1 && <button onClick={() => lesson.current?.scrollIntoView({behavior:"smooth",block:"start"})} className={buttonSecondary}>Open Chapter 1</button>}
+                  <div className="flex items-center gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#eaf2fa] text-sm font-extrabold">{number}</span><div><p className="text-sm font-bold">{name}</p><p className="mt-0.5 text-xs text-[#52667a]">{available ? (reviewedByChapter[number as ChapterNumber] ? "✓ Preview reviewed" : "Interactive lesson · preview") : "Planned"}</p>{available&&<p className="mt-1 text-xs text-[#52667a]">{chapterLast? "◎ "+chapterLast.score+"% · "+dateTime(chapterLast.date):"◎ Not tested"} · ↻ {chapterRefresherCount} {chapterRefresherCount===1?"refresher":"refreshers"}</p>}</div></div>
+                  {available && <button onClick={()=>chooseChapter(number as ChapterNumber,true)} className={buttonSecondary}>Open Chapter {number}</button>}
                 </div>;
               })}
               {isFirst && <div className="mb-3 rounded-lg bg-[#f6f9fc] p-3">
                 <button className="flex w-full items-center justify-between gap-3 text-sm font-bold" aria-expanded={historyOpen} onClick={() => setHistoryOpen(o => !o)}>Refresher history ({refreshers.length}) <span aria-hidden="true">{historyOpen ? "−" : "+"}</span></button>
-                {historyOpen && <div className="mt-3 space-y-2">{refreshers.length ? refreshers.map((attempt, i) => <div key={i} className="flex items-center justify-between rounded-md border border-[#dfe7ef] bg-white p-3 text-sm"><span>Chapter 1 · {dateTime(attempt.date)}</span><strong>{attempt.score}%</strong></div>) : <p className="text-sm text-[#52667a]">No demo refreshers completed.</p>}</div>}
+                {historyOpen && <div className="mt-3 space-y-2">{refreshers.length ? refreshers.map((attempt, i) => <div key={i} className="flex items-center justify-between rounded-md border border-[#dfe7ef] bg-white p-3 text-sm"><span>Chapter {attempt.chapter} · {dateTime(attempt.date)}</span><strong>{attempt.score}%</strong></div>) : <p className="text-sm text-[#52667a]">No demo refreshers completed.</p>}</div>}
               </div>}
             </div>
           </details>;

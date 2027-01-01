@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { chapterTwoCards } from "./chapter-two-content";
 
 type Check = { prompt: string; choices: string[]; correct: number; why: string };
-type LessonCard = {
+export type LessonCard = {
   kicker: string; title: string; takeaway: string; photo: string; photoAlt: string;
   visual: "promise" | "visit" | "judgment" | "schedule" | "escalate" | "report" | "secure" | "finish";
   steps: { title: string; text: string }[]; check?: Check;
@@ -12,7 +13,7 @@ type LessonCard = {
 
 // Public, fictional learning examples. The private SOP and official timed
 // assessment bank are intentionally not included in this preview.
-const cards: LessonCard[] = [
+const chapterOneCards: LessonCard[] = [
   {
     "kicker": "What customers expect",
     "title": "Do the job right.",
@@ -275,7 +276,7 @@ const cards: LessonCard[] = [
 
 type Progress = { cursor:number; completed:number; doneAt:string | null; missed:number[]; reviewDays:number[] };
 const initialProgress: Progress = {cursor:0,completed:0,doneAt:null,missed:[],reviewDays:[]};
-const storageKey = "shipwrecked-academy-public-preview-ch1-v2";
+
 const days = [1,3,7,30];
 const dateLabel = (ms:number) => new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"America/Chicago"}).format(new Date(ms));
 const primary = "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#123654] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#214b72] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40";
@@ -284,14 +285,14 @@ const stepSymbols: Record<LessonCard["visual"], string[]> = {
   promise:["≈","⚙","✓"],visit:["◉","≈","✓","▤"],judgment:["▤","◉","✓","!"],schedule:["◷","✓","!"],escalate:["!","◉","↗"],report:["▤","✓","↻"],secure:["◇","▣","!"],finish:["✓","▣","↗","★"]
 };
 
-function readProgress(raw:string|null): Progress {
+function readProgress(raw:string|null,cards:LessonCard[]): Progress {
   if (!raw) return initialProgress;
   try {
     const p=JSON.parse(raw) as Progress;
     if (!Number.isInteger(p.cursor) || p.cursor<0 || p.cursor>=cards.length || !Number.isInteger(p.completed) || p.completed<0 || p.completed>cards.length || (p.doneAt!==null && (typeof p.doneAt!=="string" || !Number.isFinite(Date.parse(p.doneAt)))) || !Array.isArray(p.missed) || !Array.isArray(p.reviewDays)) return initialProgress;
     if (p.completed===cards.length && !p.doneAt) return initialProgress;
     if (p.doneAt && p.completed!==cards.length) return initialProgress;
-    return { ...p, cursor:Math.min(p.cursor,Math.min(p.completed,cards.length-1)), missed:p.missed.filter(n=>Number.isInteger(n)&&n>0&&n<cards.length),reviewDays:p.reviewDays.filter(d=>days.includes(d)) };
+    return { ...p, cursor:Math.min(p.cursor,Math.min(p.completed,cards.length-1)), missed:p.missed.filter(n=>Number.isInteger(n)&&n>=0&&n<cards.length),reviewDays:p.reviewDays.filter(d=>days.includes(d)) };
   } catch { return initialProgress; }
 }
 
@@ -323,7 +324,10 @@ function Visual({card}: {card:LessonCard}) {
   </div>;
 }
 
-export function ChapterOneLesson({onReviewedChange,onOpenAssessment}:{onReviewedChange:(reviewed:boolean)=>void;onOpenAssessment:()=>void}) {
+export function ChapterLesson({chapter,onReviewedChange,onOpenAssessment}:{chapter:1|2;onReviewedChange:(reviewed:boolean)=>void;onOpenAssessment:()=>void}) {
+  const cards=chapter===1?chapterOneCards:chapterTwoCards;
+  const title=chapter===1?"The Shipwrecked Standard":"Safety and Risk Management";
+  const storageKey=chapter===1?"shipwrecked-academy-public-preview-ch1-v2":"shipwrecked-academy-public-preview-ch2-v1";
   const [progress,setProgress]=useState<Progress>(initialProgress);
   const [ready,setReady]=useState(false);
   const [selection,setSelection]=useState<number|null>(null);
@@ -346,18 +350,18 @@ export function ChapterOneLesson({onReviewedChange,onOpenAssessment}:{onReviewed
   const showingCompletion=complete&&!replay;
 
   useEffect(()=>{
-    try{setProgress(readProgress(window.localStorage.getItem(storageKey)));}catch{}
+    try{setProgress(readProgress(window.localStorage.getItem(storageKey),cards));}catch{}
     setReady(true);setNow(Date.now());
     const tick=()=>setNow(Date.now());
     const interval=window.setInterval(tick,60000);
     window.addEventListener("focus",tick);
     return()=>{window.clearInterval(interval);window.removeEventListener("focus",tick);};
-  },[]);
+  },[cards,storageKey]);
   useEffect(()=>{
     if(!ready)return;
     try{window.localStorage.setItem(storageKey,JSON.stringify(progress));}catch{}
     onReviewedChange(complete);
-  },[progress,ready,complete,onReviewedChange]);
+  },[progress,ready,complete,onReviewedChange,storageKey]);
 
   function choose(n:number) {
     if(selection!==null||!card.check)return;
@@ -366,7 +370,7 @@ export function ChapterOneLesson({onReviewedChange,onOpenAssessment}:{onReviewed
   }
   function go(i:number) {
     setSelection(null);setProgress(p=>({...p,cursor:i}));setReplay(true);
-    window.requestAnimationFrame(()=>lessonFocus.current?.focus({preventScroll:true}));
+    window.requestAnimationFrame(()=>lessonFocus.current?.focus({preventScroll:chapter===1}));
   }
   function next() {
     if(!canContinue)return;
@@ -378,11 +382,11 @@ export function ChapterOneLesson({onReviewedChange,onOpenAssessment}:{onReviewed
     }else{
       setProgress(p=>({...p,completed:Math.max(p.completed,p.cursor+1),cursor:p.cursor+1}));
       setSelection(null);
-      window.requestAnimationFrame(()=>lessonFocus.current?.focus({preventScroll:true}));
+      window.requestAnimationFrame(()=>lessonFocus.current?.focus({preventScroll:chapter===1}));
     }
   }
   function beginReview() {
-    const priority=progress.missed.filter(n=>cards[n]?.check); const i=priority.length?priority[progress.reviewDays.length%priority.length]:[1,2,4,5,6,7][progress.reviewDays.length%6];
+    const priority=progress.missed.filter(n=>cards[n]?.check); const fallback=chapter===1?[1,2,4,5,6,7]:cards.flatMap((c,i)=>c.check?[i]:[]); const choices=priority.length?priority:fallback; const i=choices[progress.reviewDays.length%choices.length];
     setReviewIndex(i);setReviewSelection(null);setReviewDay(due?.day??null);setReviewMessage("");setShowReview(true);
   }
   function finishReview() {
@@ -407,11 +411,11 @@ export function ChapterOneLesson({onReviewedChange,onOpenAssessment}:{onReviewed
     `}</style>
     <div className="border-b border-[#dfe7ef] bg-[#f5f9fc] p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><p className="text-xs font-extrabold uppercase tracking-[0.13em] text-[#366da9]">Chapter 1 · Training activities</p><h2 className="mt-1 text-2xl font-extrabold leading-tight sm:text-3xl">The Shipwrecked Standard</h2></div>
+        <div><p className="text-xs font-extrabold uppercase tracking-[0.13em] text-[#366da9]">Chapter {chapter} · Training activities</p><h2 className="mt-1 text-2xl font-extrabold leading-tight sm:text-3xl">{title}</h2></div>
         <span className="rounded-full border border-[#d5e3ef] bg-white px-3 py-2 text-sm font-extrabold tabular-nums">{progress.completed}/{cards.length} activities</span>
       </div>
-      <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#dfe7ef]" role="progressbar" aria-label="Chapter 1 activities completed" aria-valuenow={progress.completed} aria-valuemin={0} aria-valuemax={cards.length}><div className="h-full rounded-full bg-[#2d8865] motion-safe:transition-all motion-safe:duration-500" style={{width:String(progress.completed/cards.length*100)+"%"}}/></div>
-      <div aria-label="Lesson activities" className="mt-3 grid grid-cols-8 gap-1.5 sm:gap-3">
+      <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#dfe7ef]" role="progressbar" aria-label={`Chapter ${chapter} activities completed`} aria-valuenow={progress.completed} aria-valuemin={0} aria-valuemax={cards.length}><div className="h-full rounded-full bg-[#2d8865] motion-safe:transition-all motion-safe:duration-500" style={{width:String(progress.completed/cards.length*100)+"%"}}/></div>
+      <div aria-label="Lesson activities" className={"mt-3 grid gap-1.5 sm:gap-3 "+(chapter===1?"grid-cols-8":"grid-cols-6")}>
         {cards.map((item,i)=><button type="button" key={item.title} aria-label={"Activity "+(i+1)+": "+item.kicker+(i<progress.completed?" (completed)":"")} aria-current={!showingCompletion&&i===progress.cursor?"step":undefined} disabled={i>progress.completed||!ready} onClick={()=>go(i)} title={item.kicker} className={"min-h-[36px] rounded-lg text-sm font-extrabold transition focus-visible:outline focus-visible:outline-2 "+(i<progress.completed?"bg-[#dcefe5] text-[#216943]":i===progress.cursor?"bg-[#123654] text-white":"bg-[#e5edf5] text-[#7b8ca0]")+(i===progress.cursor&&!showingCompletion?" ring-2 ring-[#7099bf] ring-offset-2":"")}>{i<progress.completed?"✓":i+1}</button>)}
       </div>
     </div>
@@ -424,7 +428,7 @@ export function ChapterOneLesson({onReviewedChange,onOpenAssessment}:{onReviewed
         <Visual card={card}/>
         <div className="space-y-2">
           {card.steps.map((step,i)=><div key={step.title} style={{animationDelay:String(i*90)+"ms"}} className="sw-lesson-enter flex items-start gap-3 rounded-xl border border-[#dfe7ef] bg-white p-3 sm:p-4">
-            <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#eaf2fa] text-lg font-extrabold text-[#366da9]">{stepSymbols[card.visual][i]}</span>
+            <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#eaf2fa] text-lg font-extrabold text-[#366da9]">{stepSymbols[card.visual][i]??"✓"}</span>
             <div><p className="text-sm font-extrabold">{step.title}</p><p className="mt-0.5 text-sm leading-relaxed text-[#52667a]">{step.text}</p></div>
           </div>)}
         </div>
@@ -434,16 +438,16 @@ export function ChapterOneLesson({onReviewedChange,onOpenAssessment}:{onReviewed
         <button type="button" className={secondary} disabled={progress.cursor===0} onClick={()=>go(progress.cursor-1)}>← Back</button>
         <div className="flex items-center gap-2">
           {card.check&&!canContinue&&<span className="text-xs text-[#52667a]">Get it right to move on.</span>}
-          <button type="button" disabled={!canContinue||!ready} onClick={next} className={primary}>{progress.cursor===cards.length-1?"Finish Chapter 1":"Continue"} <span aria-hidden="true">→</span></button>
+          <button type="button" disabled={!canContinue||!ready} onClick={next} className={primary}>{progress.cursor===cards.length-1?`Finish Chapter ${chapter}`:"Continue"} <span aria-hidden="true">→</span></button>
         </div>
       </div>
     </div>:<div className="p-4 sm:p-6">
       <div className="sw-lesson-pop rounded-2xl border border-[#d2e9dc] bg-gradient-to-br from-[#e7f5ed] to-white p-6 text-center">
         <div aria-hidden="true" className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-4 border-[#accfb9] bg-[#d5eddf] text-4xl font-black text-[#216943]">★</div>
-        <h3 ref={completionFocus} tabIndex={-1} className="mt-4 text-2xl font-extrabold focus:outline-none">Nice work! Chapter 1 is done.</h3>
-        <p className="mt-2 text-sm font-semibold text-[#216943]">Shipwrecked Standard badge earned</p>
-        <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#52667a]">You've finished all eight activities! Next, take the timed test. You'll also need to show what you can do on the job.</p>
-        <div className="mt-4 flex flex-wrap justify-center gap-2"><button type="button" onClick={onOpenAssessment} className={primary}>Go to Chapter 1 assessment →</button><button type="button" onClick={()=>go(0)} className={secondary}>Review chapter again</button></div>
+        <h3 ref={completionFocus} tabIndex={-1} className="mt-4 text-2xl font-extrabold focus:outline-none">Nice work! Chapter {chapter} is done.</h3>
+        <p className="mt-2 text-sm font-semibold text-[#216943]">{chapter===1?"Shipwrecked Standard":"Safety Basics"} badge earned</p>
+        <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#52667a]">You've finished all {chapter===1?"eight":cards.length} activities! Next, take the timed test. You'll also need to show what you can do on the job.</p>
+        <div className="mt-4 flex flex-wrap justify-center gap-2"><button type="button" onClick={onOpenAssessment} className={primary}>Go to Chapter {chapter} assessment →</button><button type="button" onClick={()=>go(0)} className={secondary}>Review chapter again</button></div>
       </div>
       <section className="mt-5 rounded-2xl border border-[#dfe7ef] bg-white p-4 sm:p-5">
         <h4 className="text-lg font-extrabold">Keep it fresh</h4>
