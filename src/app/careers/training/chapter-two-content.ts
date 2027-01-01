@@ -16,7 +16,7 @@ export const chapterTwoCards: LessonCard[] = [
       },
       {
         "title": "Get the right gear",
-        "text": "Before handling chemicals, use chemical splash goggles, suitable chemical-resistant gloves and any extra protection the label requires. Ask leadership if gear is missing."
+        "text": "Keep splash goggles and the right gloves within reach. Put them on before chemical work. Follow the label for any extra gear. If you're missing gear, tell leadership."
       },
       {
         "title": "Speak up",
@@ -311,8 +311,8 @@ export const chapterTwoCards: LessonCard[] = [
         "text": "Follow the product label and safety sheet. For skin, rinse for at least 15 minutes. For eyes, rinse for at least 15–20 minutes. Follow Poison Control and product-specific directions. Don't use pool water or try to neutralize chemicals."
       },
       {
-        "title": "Get expert help",
-        "text": "Call Poison Control at 1-800-222-1222 for substance-specific advice. For serious symptoms, get emergency help right away. Tell leadership once safe."
+        "title": "Get quick expert advice",
+        "text": "Call Poison Control at 1-800-222-1222 for advice on the product, what care you need and when it is safe to resume work. For serious symptoms, call 911. Tell leadership once safe."
       }
     ],
     "check": {
@@ -329,7 +329,7 @@ export const chapterTwoCards: LessonCard[] = [
   {
     "kicker": "Injuries and emergencies",
     "title": "Get the right help.",
-    "takeaway": "Don't guess how serious an injury is. Get help, then report what happened.",
+    "takeaway": "Pause the task, get the right help and tell leadership. Not every injury means your route is over.",
     "photo": "/images/difference-customer-service.jpg",
     "photoAlt": "Pool cleaning net by the pool edge",
     "visual": "escalate",
@@ -340,11 +340,11 @@ export const chapterTwoCards: LessonCard[] = [
       },
       {
         "title": "Not sure or chemical exposure?",
-        "text": "Stop and start safe first aid. Call Poison Control for chemical exposure or a medical professional for other injuries. Follow their advice about where to get care."
+        "text": "Pause the task and start first aid. Call Poison Control for chemical contact or a medical professional for other uncertain injuries. Follow their advice on care and when it's safe to return to work."
       },
       {
         "title": "Small cuts and scrapes",
-        "text": "Use first aid within your training. If symptoms worsen, don't improve or you're unsure, get medical advice. Tell leadership promptly."
+        "text": "Use basic first aid. Tell leadership. You can continue safe work if first aid is complete and you're well enough; get medical advice if symptoms worsen, don't improve or you're unsure."
       },
       {
         "title": "Report what happened",
