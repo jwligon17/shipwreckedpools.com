@@ -6,13 +6,14 @@ import { chapterTwoCards } from "./chapter-two-content";
 import { chapterThreeCards } from "./chapter-three-content";
 import { chapterFourCards } from "./chapter-four-content";
 import { chapterFiveCards } from "./chapter-five-content";
+import { chapterSixCards } from "./chapter-six-content";
 
 type Check = { prompt: string; choices: string[]; correct: number; why: string };
 export type LessonCard = {
   kicker: string; title: string; takeaway: string; photo: string; photoAlt: string;
   visual: "promise" | "visit" | "judgment" | "schedule" | "escalate" | "report" | "secure" | "finish";
   steps: { title: string; text: string }[]; check?: Check;
-  diagram?: { kind: "flow" | "pool" | "parts" | "media" | "steps" | "basket"; title?: string; items: { label: string; description: string }[] };
+  diagram?: { kind: "flow" | "pool" | "parts" | "media" | "steps" | "basket" | "zones" | "lanes"; title?: string; items: { label: string; description: string }[] };
 };
 
 // Public, fictional learning examples. The private SOP and official timed
@@ -322,12 +323,16 @@ function AnatomyDiagram({diagram}: {diagram:NonNullable<LessonCard["diagram"]>})
   }
   return <div className="rounded-xl border border-[#c7dce9] bg-white p-3">
     <p className="text-sm font-extrabold text-[#123654]">{diagram.title??(diagram.kind==="flow"?"Follow the water":diagram.kind==="pool"?"Pool cross-section":diagram.kind==="parts"?"Pump and motor parts":"Filter media")}</p>
-    <p className="mt-1 text-xs text-[#52667a]">{diagram.kind==="steps"?"Tap each step to see what to do.":"Tap a part to learn what it does. Simplified diagram."}</p>
+    <p className="mt-1 text-xs text-[#52667a]">{diagram.kind==="steps"?"Tap each step to see what to do.":diagram.kind==="zones"||diagram.kind==="lanes"?"Tap a section to learn the cleaning pattern. Simplified pool diagram.":"Tap a part to learn what it does. Simplified diagram."}</p>
     {diagram.kind==="pool"?<div className="relative mt-3 h-44 overflow-hidden rounded-b-[2rem] border-x-4 border-b-4 border-[#8d9dac] bg-[#f6f7f5]">
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 top-8 border-t-2 border-[#56b5d3] bg-[#d6f0fa]"/>
       <div className="absolute left-2 top-4">{part(0)}</div>
       <div className="absolute right-2 top-16">{part(2)}</div>
       <div className="absolute bottom-2 left-1/2 -translate-x-1/2">{part(1)}</div>
+    </div>:diagram.kind==="zones"?<div className="mt-3 grid grid-cols-2 gap-2 rounded-[2rem] border-4 border-[#91a7b4] bg-[#d6f0fa] p-3">
+      {diagram.items.map((item,i)=><div key={item.label} className={"rounded-xl p-1.5 "+(i<2?"bg-[#addceb]":"bg-[#c1e8f5]")}>{part(i,"w-full h-full min-h-[52px] text-center")}</div>)}
+    </div>:diagram.kind==="lanes"?<div className="mt-3 space-y-1 rounded-[2rem] border-4 border-[#91a7b4] bg-[#d6f0fa] p-3">
+      {diagram.items.map((item,i)=><div key={item.label} className={"flex items-center gap-2 rounded-lg px-2 py-1 "+(i%2===0?"bg-[#a5d9ed]":"bg-[#c1e8f5]")}>{i%2===0&&<span className="text-xl font-black text-[#366da9]" aria-hidden="true">→</span>}{part(i,"flex-1 min-h-[44px]")}{i%2!==0&&<span className="text-xl font-black text-[#366da9]" aria-hidden="true">←</span>}</div>)}
     </div>:diagram.kind==="basket"?<div className="relative mt-3 rounded-b-[2rem] border-x-4 border-b-4 border-[#8d9dac] bg-[#d6f0fa] p-3">
       <div className="relative z-10 mx-auto max-w-56 rounded-xl border-4 border-[#64798a] bg-[#f6f7f5] p-2">{part(0,"w-full")}</div>
       <div className="mx-auto mt-1 max-w-48 rounded-b-3xl border-2 border-[#7f99a9] bg-white/60 p-2" style={{backgroundImage:"radial-gradient(#8ca7b6 1px,transparent 1px)",backgroundSize:"9px 9px"}}>{part(1,"w-full")}</div>
@@ -356,10 +361,10 @@ function Visual({card}: {card:LessonCard}) {
   </div>;
 }
 
-export function ChapterLesson({chapter,onReviewedChange,onOpenAssessment}:{chapter:1|2|3|4|5;onReviewedChange:(reviewed:boolean)=>void;onOpenAssessment:()=>void}) {
-  const cards=chapter===1?chapterOneCards:chapter===2?chapterTwoCards:chapter===3?chapterThreeCards:chapter===4?chapterFourCards:chapterFiveCards;
-  const title=chapter===1?"The Shipwrecked Standard":chapter===2?"Safety and Risk Management":chapter===3?"Daily Preparation and Route Management":chapter===4?"The Anatomy of a Swimming Pool":"Surface Cleaning and Skimmer Baskets";
-  const storageKey=chapter===1?"shipwrecked-academy-public-preview-ch1-v2":chapter===2?"shipwrecked-academy-public-preview-ch2-v1":chapter===3?"shipwrecked-academy-public-preview-ch3-v1":chapter===4?"shipwrecked-academy-public-preview-ch4-v1":"shipwrecked-academy-public-preview-ch5-v1";
+export function ChapterLesson({chapter,onReviewedChange,onOpenAssessment}:{chapter:1|2|3|4|5|6;onReviewedChange:(reviewed:boolean)=>void;onOpenAssessment:()=>void}) {
+  const cards=chapter===1?chapterOneCards:chapter===2?chapterTwoCards:chapter===3?chapterThreeCards:chapter===4?chapterFourCards:chapter===5?chapterFiveCards:chapterSixCards;
+  const title=chapter===1?"The Shipwrecked Standard":chapter===2?"Safety and Risk Management":chapter===3?"Daily Preparation and Route Management":chapter===4?"The Anatomy of a Swimming Pool":chapter===5?"Surface Cleaning and Skimmer Baskets":"Brushing and Vacuuming";
+  const storageKey=chapter===1?"shipwrecked-academy-public-preview-ch1-v2":chapter===2?"shipwrecked-academy-public-preview-ch2-v1":chapter===3?"shipwrecked-academy-public-preview-ch3-v1":chapter===4?"shipwrecked-academy-public-preview-ch4-v1":chapter===5?"shipwrecked-academy-public-preview-ch5-v1":"shipwrecked-academy-public-preview-ch6-v1";
   const [progress,setProgress]=useState<Progress>(initialProgress);
   const [ready,setReady]=useState(false);
   const [selection,setSelection]=useState<number|null>(null);
@@ -477,7 +482,7 @@ export function ChapterLesson({chapter,onReviewedChange,onOpenAssessment}:{chapt
       <div className="sw-lesson-pop rounded-2xl border border-[#d2e9dc] bg-gradient-to-br from-[#e7f5ed] to-white p-6 text-center">
         <div aria-hidden="true" className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-4 border-[#accfb9] bg-[#d5eddf] text-4xl font-black text-[#216943]">★</div>
         <h3 ref={completionFocus} tabIndex={-1} className="mt-4 text-2xl font-extrabold focus:outline-none">Nice work! Chapter {chapter} is done.</h3>
-        <p className="mt-2 text-sm font-semibold text-[#216943]">{chapter===1?"Shipwrecked Standard":chapter===2?"Safety Basics":chapter===3?"Route Ready":chapter===4?"Pool Parts":"Surface Ready"} badge earned</p>
+        <p className="mt-2 text-sm font-semibold text-[#216943]">{chapter===1?"Shipwrecked Standard":chapter===2?"Safety Basics":chapter===3?"Route Ready":chapter===4?"Pool Parts":chapter===5?"Surface Ready":"Floor & Walls Ready"} badge earned</p>
         <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#52667a]">You've finished all {chapter===1?"eight":cards.length} activities! Next, take the timed test. You'll also need to show what you can do on the job.</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2"><button type="button" onClick={onOpenAssessment} className={primary}>Go to Chapter {chapter} assessment →</button><button type="button" onClick={()=>go(0)} className={secondary}>Review chapter again</button></div>
       </div>
