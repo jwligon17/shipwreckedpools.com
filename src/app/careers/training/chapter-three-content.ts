@@ -38,8 +38,8 @@ export const chapterThreeCards: LessonCard[] = [
     "kicker": "Check the truck",
     "title": "Take two minutes to check.",
     "takeaway": "Catch a problem before it costs you half a day.",
-    "photo": "/images/careers-benefit-equipment.png",
-    "photoAlt": "Pool service equipment",
+    "photo": "/images/services/pump-proof-photo.png",
+    "photoAlt": "Pool pump and related equipment",
     "visual": "finish",
     "steps": [
       {
@@ -202,8 +202,8 @@ export const chapterThreeCards: LessonCard[] = [
     "kicker": "When plans change",
     "title": "Speak up before you're late.",
     "takeaway": "A busy route is never a reason to take shortcuts.",
-    "photo": "/images/services/weekly-services.png",
-    "photoAlt": "Swimming pool service",
+    "photo": "/images/proof-pool-comparison-2.png",
+    "photoAlt": "Before-and-after photos of a swimming pool",
     "visual": "escalate",
     "steps": [
       {
@@ -266,8 +266,8 @@ export const chapterThreeCards: LessonCard[] = [
     "kicker": "Finish the day right",
     "title": "Leave the truck ready.",
     "takeaway": "Set up tomorrow's route before you clock out.",
-    "photo": "/images/careers-benefit-equipment.png",
-    "photoAlt": "Pool service equipment",
+    "photo": "/images/services/weekly-services-detail.png",
+    "photoAlt": "Pool cleaning equipment in water",
     "visual": "report",
     "steps": [
       {
