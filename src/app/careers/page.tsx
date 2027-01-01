@@ -101,6 +101,18 @@ export default function CareersPage() {
             </div>
           </div>
         </section>
+
+        <section className="mx-auto mt-8 max-w-[72rem] rounded-2xl border border-line bg-white px-6 py-6 md:flex md:items-center md:justify-between md:gap-8">
+          <div>
+            <h2 className="text-xl font-extrabold text-navy">Training Academy</h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+              View the chapter structure for our forthcoming team training program.
+            </p>
+          </div>
+          <Link href="/careers/training" className="focus-ring mt-4 inline-flex shrink-0 items-center rounded-full border border-navy px-5 py-3 text-sm font-bold text-navy md:mt-0">
+            View curriculum
+          </Link>
+        </section>
       </section>
     </>
   );
