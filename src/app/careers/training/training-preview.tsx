@@ -18,9 +18,42 @@ type Question = { id: string; text: string; options: string[]; correct: string; 
 type Answer = { id: string; text: string; selection: string | null; correct: boolean; elapsed: number; limit: number };
 type Attempt = { kind: "Initial" | "Refresher"; date: string; score: number; answers: Answer[] };
 const mockQuestions: Question[] = [
-  { id: "demo-1", text: "A technician's report lists a service that never happened. Which response is appropriate?", options: ["Disclose and correct the error through the approved process", "Keep the report unchanged", "Replace the report with a guessed result", "Wait to see if the customer complains"], correct: "Disclose and correct the error through the approved process", seconds: 15 },
-  { id: "demo-2", text: "Which statement best reflects ownership of a service visit?", options: ["Inspect the result and verify the actual completed work", "Finishing on time is the only measure", "A checked box always means the work is finished", "A customer must inspect every visit"], correct: "Inspect the result and verify the actual completed work", seconds: 20 },
-  { id: "demo-3", text: "A customer asks for an extra service outside the technician's authorization. What should be documented?", options: ["The request and referral to management", "An unapproved guaranteed price", "A date the technician has guessed", "Nothing because it is outside scope"], correct: "The request and referral to management", seconds: 15 },
+  {
+    "id": "demo-1",
+    "text": "Your report says you cleaned a basket, but you forgot to clean it. What do you do?",
+    "options": [
+      "Tell the office and fix the report and missed work as directed.",
+      "Leave the report as it is.",
+      "Guess what the basket looked like.",
+      "Wait for the customer to complain."
+    ],
+    "correct": "Tell the office and fix the report and missed work as directed.",
+    "seconds": 15
+  },
+  {
+    "id": "demo-2",
+    "text": "What should you do before you mark a pool visit done?",
+    "options": [
+      "Check your work and make sure the report is true.",
+      "Leave as soon as the time is up.",
+      "Check every box without looking at the pool.",
+      "Let the customer check your work."
+    ],
+    "correct": "Check your work and make sure the report is true.",
+    "seconds": 20
+  },
+  {
+    "id": "demo-3",
+    "text": "A customer asks for extra work you aren't allowed to approve. What do you do?",
+    "options": [
+      "Write down the request and tell the office.",
+      "Give them a price without asking.",
+      "Promise a day you can do it.",
+      "Ignore their request."
+    ],
+    "correct": "Write down the request and tell the office.",
+    "seconds": 15
+  }
 ];
 
 function shuffle<T>(items: readonly T[]) {
@@ -65,7 +98,9 @@ export function EmployeePreview() {
   const [kind, setKind] = useState<Attempt["kind"]>("Initial");
   const [stage, setStage] = useState<"idle" | "test" | "results">("idle");
   const [historyOpen, setHistoryOpen] = useState(false);
-  const lesson = useRef<HTMLDivElement>(null);
+  const lesson = useRef<HTMLElement>(null);
+  const assessment = useRef<HTMLElement>(null);
+  function openAssessment() { assessment.current?.scrollIntoView({behavior:"smooth",block:"start"}); }
   const startAt = useRef(0);
   const answered = useRef(false);
   const latest = attempts.at(-1);
@@ -73,9 +108,11 @@ export function EmployeePreview() {
   const question = questions[index];
 
   function startTest(type: Attempt["kind"]) {
+    if(!reviewed)return;
     const next = shuffle(mockQuestions).map(q => ({ ...q, options: shuffle(q.options) }));
     setQuestions(next); setAnswers([]); setIndex(0); setKind(type); setRemaining(next[0].seconds * 1000);
     answered.current = true; setStage("test");
+    window.requestAnimationFrame(openAssessment);
   }
   function answer(selection: string | null) {
     if (stage !== "test" || !question || answered.current) return;
@@ -88,6 +125,7 @@ export function EmployeePreview() {
     if (index + 1 === questions.length) {
       const score = Math.round(100 * nextAnswers.filter(a => a.correct).length / nextAnswers.length);
       setAttempts(old => [...old, { kind, date: new Date().toISOString(), score, answers: nextAnswers }]); setStage("results");
+      window.requestAnimationFrame(openAssessment);
     } else {
       setIndex(index + 1); setRemaining(questions[index + 1].seconds * 1000);
     }
@@ -112,31 +150,32 @@ export function EmployeePreview() {
       <Header role="employee"/>
       <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#366da9]">Shipwrecked Pools</p>
       <h1 className="mt-2 text-[clamp(2.2rem,4vw,3.5rem)] font-extrabold leading-tight tracking-tight">Training Academy</h1>
-      <Notice><strong>Review-only preview.</strong> Condensed interactive lesson and practice questions only. Chapter progress and review dates are saved on this browser; timed demo attempts reset on navigation. Official SOPs, employee authentication, assessment bank and SixthSail records remain private and are not connected.</Notice>
+      <Notice><strong>Training preview.</strong> Try the lesson and practice test. Lesson progress and review dates save on this device. Practice test scores reset when you leave this page. No employee accounts or official scores yet.</Notice>
       <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_20rem]">
         <section className={panel + " p-5 md:p-6"}>
-          <h2 className="text-lg font-extrabold">Your training progress</h2>
-          <div className="mt-4 grid grid-cols-3 gap-3">
-            <Stat icon="✓" label="Reviewed" value={(reviewed ? "1" : "0") + " / 23"} active={reviewed}/>
-            <Stat icon="◎" label="Tested" value={(latest ? "1" : "0") + " / 23"} active={!!latest}/>
-            <Stat icon="↻" label="Refreshers" value={String(refreshers.length)} active={refreshers.length > 0}/>
+          <h2 className="text-lg font-extrabold">Ready to learn?</h2>
+          <p className="mt-2 text-sm text-[#52667a]">Start with Chapter 1. Learn at your own speed, then take the timed test when you're ready.</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button type="button" disabled={stage==="test"} className={buttonPrimary} onClick={() => lesson.current?.scrollIntoView({behavior:"smooth",block:"start"})}>{reviewed ? "Review Chapter 1" : "Start / continue Chapter 1"} →</button>
+            <button type="button" className={buttonSecondary} onClick={openAssessment}>Chapter 1 assessment</button>
           </div>
-          <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#e9eff5]" role="progressbar" aria-label="Chapters reviewed" aria-valuenow={reviewed ? 1 : 0} aria-valuemin={0} aria-valuemax={23}><div className="h-full rounded-full bg-[#366da9] transition-all" style={{width: reviewed ? "4.35%" : "0%"}}/></div>
-          <button type="button" className={buttonPrimary + " mt-4"} onClick={() => lesson.current?.scrollIntoView({behavior:"smooth",block:"start"})}>{reviewed ? "Review Chapter 1 again" : "Start / continue Chapter 1"} →</button>
         </section>
         <section className={panel + " p-5"}>
           <h2 className="text-lg font-extrabold">Employee sign-in</h2>
-          <p className="mt-1 text-sm text-[#52667a]">Individual, invite-only SMS verification.</p>
+          <p className="mt-1 text-sm text-[#52667a]">Sign in with a text code. You'll need an invite.</p>
           <label className="mt-3 block text-xs font-bold text-[#52667a]" htmlFor="demo-phone">Mobile number</label>
           <input id="demo-phone" disabled placeholder="(•••) •••-••••" className="mt-1 block w-full rounded-lg border border-[#dfe7ef] bg-[#f5f7fa] px-3 py-2 text-sm"/>
           <button disabled className={buttonPrimary + " mt-2 w-full"}>Send verification code</button>
-          <p className="mt-2 text-xs text-[#52667a]">Not connected — no phone numbers collected.</p>
+          <p className="mt-2 text-xs text-[#52667a]">Sign-in isn't connected in this preview.</p>
         </section>
       </div>
-      <section ref={lesson} className={panel + " mt-8 scroll-mt-36 overflow-hidden"}>
-        <ChapterOneLesson onReviewedChange={setReviewed}/>
+      <section ref={lesson} hidden={stage === "test"} className={panel + " mt-8 scroll-mt-36 overflow-hidden"}>
+        <ChapterOneLesson onReviewedChange={setReviewed} onOpenAssessment={openAssessment}/>
+      </section>
+      <section ref={assessment} aria-labelledby="chapter-one-assessment" className={panel + " mt-10 scroll-mt-36 overflow-hidden border-[#b9cce0]"}>
+        <div className="border-b border-[#dfe7ef] bg-[#123654] px-5 py-5 text-white md:px-7"><p className="text-xs font-bold uppercase tracking-wide text-[#c4d9ed]">Chapter 1 · Timed test</p><h2 id="chapter-one-assessment" className="mt-1 text-2xl font-extrabold text-white">Assessment</h2><p className="mt-1 text-sm text-[#e4eef7]">This is separate from the training activities.</p></div>
         <div className="p-5 md:p-7">
-          {stage === "idle" && <><h3 className="text-lg font-extrabold">Try a timed assessment</h3><p className="mt-1 text-sm text-[#52667a]">3 illustrative timed practice questions · one at a time · elapsed time and timeouts shown in results. Official assessment bank remains private.</p><button disabled={!reviewed} onClick={() => startTest("Initial")} className={buttonPrimary + " mt-4"}>Start timed practice demo</button>{!reviewed && <p className="mt-2 text-xs text-[#52667a]">Complete the interactive chapter first.</p>}</>}
+          {stage === "idle" && <><h3 className="text-lg font-extrabold">Ready to test what you know?</h3><p className="mt-1 text-sm text-[#52667a]">Answer 3 practice questions, one at a time. Each has a timer. You’ll see your score and how long you took at the end.</p><button disabled={!reviewed} onClick={() => startTest("Initial")} className={buttonPrimary + " mt-4"}>Start practice test</button>{!reviewed && <p className="mt-2 text-xs text-[#52667a]">Finish Chapter 1 before starting the test.</p>}</>}
           {stage === "test" && question && <>
             <div className="flex items-center justify-between gap-3"><p className="text-sm font-bold">Question {index + 1} of {questions.length}</p><span aria-live="off" className={"rounded-full px-3 py-1 text-sm font-extrabold tabular-nums " + (remaining <= 5000 ? "bg-[#fff2d5] text-[#805710]" : "bg-[#eaf2fa] text-[#123654]")}>{Math.ceil(remaining / 1000)} sec</span></div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#e9eff5]"><div className="h-full rounded-full bg-[#366da9]" style={{width: String(Math.max(0, remaining / (question.seconds * 1000) * 100)) + "%"}}/></div>
@@ -144,29 +183,30 @@ export function EmployeePreview() {
             <div className="mt-4 grid gap-2 md:grid-cols-2">{question.options.map((choice, i) => <button key={choice} onClick={() => answer(choice)} className="flex items-center gap-3 rounded-lg border border-[#b9cce0] p-4 text-left text-sm font-semibold hover:bg-[#eaf2fa] focus-visible:outline focus-visible:outline-2"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f0f4f8] font-extrabold">{String.fromCharCode(65+i)}</span>{choice}</button>)}</div>
           </>}
           {stage === "results" && latest && <div>
-            <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-xl font-extrabold">Demo assessment complete</h3><p className="text-sm text-[#52667a]">{latest.kind} · {dateTime(latest.date)}</p></div><span className="rounded-xl bg-[#eaf2fa] px-5 py-3 text-2xl font-extrabold">{latest.score}%</span></div>
+            <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-xl font-extrabold">Practice test complete</h3><p className="text-sm text-[#52667a]">{latest.kind} · {dateTime(latest.date)}</p></div><span className="rounded-xl bg-[#eaf2fa] px-5 py-3 text-2xl font-extrabold">{latest.score}%</span></div>
             <div className="mt-4 divide-y divide-[#e9eff5] rounded-xl border border-[#dfe7ef]">{latest.answers.map((a,i) => <div key={a.id} className="flex flex-wrap justify-between gap-2 p-3 text-sm"><div className="min-w-0 flex-1"><p className="font-semibold">{i+1}. {a.text}</p><p className="mt-1 text-xs text-[#52667a]">{a.selection ?? "No answer — timed out"}</p></div><div className="shrink-0 text-right"><p className={a.correct ? "font-bold text-[#216943]" : "font-bold text-[#9b5420]"}>{a.correct ? "Correct" : a.selection ? "Incorrect" : "Timeout"}</p><p className="text-xs tabular-nums text-[#52667a]">{(a.elapsed / 1000).toFixed(1)}s / {a.limit}s</p></div></div>)}</div>
-            <button onClick={() => startTest("Refresher")} className={buttonPrimary + " mt-4"}>Take demo refresher</button><p className="mt-2 text-xs text-[#52667a]">Refreshers appear in Part 1 history. Not an official score.</p>
+            <button disabled={!reviewed} onClick={() => startTest("Refresher")} className={buttonPrimary + " mt-4"}>Take practice refresher</button><p className="mt-2 text-xs text-[#52667a]">See your refresher scores when you open Part 1. These are practice scores.</p>
           </div>}
         </div>
       </section>
-      <div className="mt-8 flex items-end justify-between"><h2 className="text-xl font-extrabold">Your curriculum</h2><p className="text-xs text-[#52667a]">7 parts · 23 chapters</p></div>
-      <div className="mt-3 space-y-3">
+      <details hidden={stage === "test"} className={panel + " group/curriculum mt-8 overflow-hidden"}>
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 [&::-webkit-details-marker]:hidden"><div><h2 className="text-xl font-extrabold">Your curriculum</h2><p className="mt-1 text-sm text-[#52667a]">7 parts · 23 chapters</p></div><span aria-hidden="true" className="text-2xl font-bold text-[#366da9] transition group-open/curriculum:rotate-180">⌄</span></summary>
+        <div className="space-y-3 border-t border-[#dfe7ef] bg-[#f6f9fc] p-3 sm:p-5">
         {parts.map((part, p) => {
           const isFirst = p === 0;
-          return <details key={part.title} open={isFirst ? true : undefined} className={panel + " group overflow-hidden"}>
+          return <details key={part.title} className={panel + " group/part overflow-hidden"}>
             <summary className="cursor-pointer list-none px-4 py-4 md:px-6 [&::-webkit-details-marker]:hidden">
-              <div className="grid items-center gap-4 md:grid-cols-[minmax(0,1fr)_minmax(19rem,2fr)_1.2rem]">
+              <div className="flex items-center justify-between gap-3">
                 <div><p className="text-xs font-bold uppercase tracking-wide text-[#366da9]">Part {p + 1}</p><h3 className="mt-1 text-base font-extrabold">{part.title}</h3><p className="mt-1 text-xs text-[#52667a]">{part.chapters.length} chapters</p></div>
-                <div className="grid grid-cols-3 gap-2.5 md:gap-5">
+                <span aria-hidden="true" className="text-xl font-bold text-[#52667a] transition group-open/part:rotate-180">⌄</span>
+              </div>
+            </summary>
+            <div className="border-t border-[#dfe7ef] px-4 md:px-6">
+                <div className="grid grid-cols-3 gap-2.5 border-b border-[#e9eff5] py-4 md:gap-5">
                   <Stat icon="✓" label="Reviewed" value={(isFirst && reviewed ? "1" : "0") + " / " + part.chapters.length} active={isFirst && reviewed}/>
                   <Stat icon="◎" label="Tested" value={isFirst && latest ? latest.score + "%" : "Not tested"} detail={isFirst && latest ? dateTime(latest.date) : "0 / " + part.chapters.length} active={isFirst && !!latest}/>
                   <Stat icon="↻" label="Refreshers" value={String(isFirst ? refreshers.length : 0)} detail={isFirst && refreshers.length ? "Expand history below" : undefined} active={isFirst && refreshers.length > 0}/>
                 </div>
-                <span aria-hidden="true" className="hidden text-xl text-[#52667a] transition group-open:rotate-180 md:block">⌄</span>
-              </div>
-            </summary>
-            <div className="border-t border-[#dfe7ef] px-4 md:px-6">
               {part.chapters.map((name, offset) => {
                 const number = part.start + offset;
                 return <div key={number} className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e9eff5] py-4 last:border-0">
@@ -181,7 +221,8 @@ export function EmployeePreview() {
             </div>
           </details>;
         })}
-      </div>
+        </div>
+      </details>
 
 
     </div>

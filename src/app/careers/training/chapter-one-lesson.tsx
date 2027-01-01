@@ -14,94 +14,262 @@ type LessonCard = {
 // assessment bank are intentionally not included in this preview.
 const cards: LessonCard[] = [
   {
-    kicker: "The customer promise", title: "Own the result.", takeaway: "A customer pays for a pool they can trust, not a checked box.",
-    photo: "/images/careers/why-join-pool-photo.png", photoAlt: "Pool care imagery from Shipwrecked Pools",
-    visual: "promise",
-    steps: [
-      {title:"Clean water", text:"Consistent cleaning and responsible water care."},
-      {title:"Protected equipment", text:"Notice concerns early; work within your training."},
-      {title:"Peace of mind", text:"Communicate clearly and do the job right without supervision."}
+    "kicker": "What customers expect",
+    "title": "Do the job right.",
+    "takeaway": "Customers count on us to keep their pools clean and ready to enjoy.",
+    "photo": "/images/difference-trusted-neighbors.jpg",
+    "photoAlt": "A family enjoying a swimming pool",
+    "visual": "promise",
+    "steps": [
+      {
+        "title": "Keep the pool clean",
+        "text": "Clean the pool and take care of the water every visit."
+      },
+      {
+        "title": "Look after the equipment",
+        "text": "Spot problems early. Only do work you've been trained to do."
+      },
+      {
+        "title": "Build trust",
+        "text": "Do a great job, even when nobody is watching."
+      }
     ]
   },
   {
-    kicker: "From arrival to departure", title: "A service visit has a finish line.", takeaway: "A completed report is not the same as a completed service.",
-    photo: "/images/services/weekly-services.png", photoAlt: "Pool maintenance service photo from Shipwrecked Pools",
-    visual: "visit",
-    steps: [
-      {title:"Arrive",text:"Read the scope and customer notes. Take required before photos and assess conditions."},
-      {title:"Service",text:"Do each applicable cleaning, basket, robot, water-care and equipment-check task."},
-      {title:"Verify",text:"Inspect the result, equipment state, tools and perimeter."},
-      {title:"Report",text:"Take completion photos. Record actual work, readings and documented exceptions."}
+    "kicker": "Every pool visit",
+    "title": "Four steps. Every time.",
+    "takeaway": "A checked box doesn't mean the pool is clean.",
+    "photo": "/images/services/weekly-services-detail.png",
+    "photoAlt": "A pool cleaning net in the water",
+    "visual": "visit",
+    "steps": [
+      {
+        "title": "Arrive",
+        "text": "Read the job and customer notes. Take before photos and check the pool."
+      },
+      {
+        "title": "Clean & check",
+        "text": "Do all required tasks: clean the pool, baskets, robots, test the water and check the equipment."
+      },
+      {
+        "title": "Double-check",
+        "text": "Look over the pool and equipment. Pick up your tools. Check gates and fences."
+      },
+      {
+        "title": "Report",
+        "text": "Take after photos. Record real readings, work done and anything you couldn't do, with the reason."
+      }
     ],
-    check: {prompt:"Which visit is ready to close?",choices:["The schedule says the visit is finished.","The work is complete or properly escalated, the result inspected and the report truthful.","The report has every box checked, but the result was not inspected."],correct:1,why:"The finished result, security, and truthful evidence matter—not simply finishing the report."}
+    "check": {
+      "prompt": "When are you ready to finish a visit?",
+      "choices": [
+        "When your scheduled time is up.",
+        "After finishing and checking your work, reporting any problems and filling out an honest report.",
+        "When every box is checked, even if you haven't checked the pool."
+      ],
+      "correct": 1,
+      "why": "Finish the job, check your work and keep the property safe. Tell the office about anything you can't finish. Your report must match what you did."
+    }
   },
   {
-    kicker: "Professional judgment", title: "A smart substitution is not a skipped task.", takeaway: "A cleaning exception must be justified by the actual condition, the customer scope and clear evidence.",
-    photo: "/images/proof-pool-comparison-2.png", photoAlt: "Shipwrecked Pools service-result comparison",
-    visual: "judgment",
-    steps: [
-      {title:"Check the scope",text:"If brushing and skimming can replace vacuuming, confirm customer instructions permit it."},
-      {title:"Show the condition",text:"Take clear before photos of the floor or area that supports the decision."},
-      {title:"Show the result",text:"Record your reason and actual alternative work. Take after photos; never claim you vacuumed if you did not."},
-      {title:"When in doubt",text:"Perform the applicable task or escalate. Other required tasks still apply."}
+    "kicker": "Smart choices, not shortcuts",
+    "title": "Brush and skim instead?",
+    "takeaway": "Only swap tasks when the pool is truly clean enough and the customer allows it.",
+    "photo": "/images/acid-wash-proof-after.png",
+    "photoAlt": "Clear pool water showing the pool floor and drains",
+    "visual": "judgment",
+    "steps": [
+      {
+        "title": "Read the customer notes",
+        "text": "You can brush and skim instead of vacuuming only if the customer's service allows it."
+      },
+      {
+        "title": "Take a clear before photo",
+        "text": "Show the pool or spa floor and why it doesn't need vacuuming."
+      },
+      {
+        "title": "Show your work",
+        "text": "Brush and skim. Take after photos and explain why you made the switch. Don't say you vacuumed if you didn't."
+      },
+      {
+        "title": "Not sure?",
+        "text": "Do the required task safely, or ask the office for help. Finish all the other required tasks."
+      }
     ],
-    check: {prompt:"The floor looks clear, but this customer's instructions require vacuuming each visit. What now?",choices:["Follow the scope and vacuum, or escalate if it cannot safely be done.","Skip it because the surface looks clean.","Select vacuumed in the report without performing it."],correct:0,why:"A photo can support an allowed substitution; it cannot override an applicable customer requirement."}
+    "check": {
+      "prompt": "The pool floor looks clean, but the customer requires vacuuming every visit. What do you do?",
+      "choices": [
+        "Vacuum as required, or tell the office if you can't do it safely.",
+        "Skip vacuuming because the pool looks clean.",
+        "Mark vacuuming done without doing it."
+      ],
+      "correct": 0,
+      "why": "A clean-looking pool doesn't cancel a customer's instructions. Follow the job notes."
+    }
   },
   {
-    kicker: "Schedule pressure", title: "Late is better than falsely finished.", takeaway: "A busy route never authorizes an unfinished or dishonest visit.",
-    photo: "/images/difference-communication.jpg", photoAlt: "Shipwrecked Pools communication-themed image",
-    visual: "schedule",
-    steps: [
-      {title:"Speak up early",text:"Tell management when a route is delayed; give an honest estimate."},
-      {title:"Keep the standard",text:"Perform applicable work properly and follow authorized scheduling directions."},
-      {title:"Never hide a shortcut",text:"Do not silently skip a required task or mark incomplete work as finished."}
+    "kicker": "Running behind",
+    "title": "Don't rush the job.",
+    "takeaway": "Running late is no reason to skip work or say it's done when it isn't.",
+    "photo": "/images/giveaway/giveaway-hero.png",
+    "photoAlt": "A floating robotic pool skimmer surrounded by leaves",
+    "visual": "schedule",
+    "steps": [
+      {
+        "title": "Let us know early",
+        "text": "Tell the office if you're running behind. Tell us when you think you'll be done."
+      },
+      {
+        "title": "Finish the right way",
+        "text": "Do the required work well. Follow any changes the office makes to your route."
+      },
+      {
+        "title": "Don't hide missed work",
+        "text": "Never skip a required task without telling the office or mark unfinished work as done."
+      }
     ],
-    check: {prompt:"Your next stop is waiting and you still have an applicable basket-cleaning task. What should happen?",choices:["Close the report and hope nobody notices.","Rush the report, then take a photo of an unrelated basket.","Communicate the delay and complete the applicable task properly."],correct:2,why:"Management can adjust scheduling. A customer should not have to discover an omitted task."}
+    "check": {
+      "prompt": "You're late for the next pool, but there's still a basket to clean. What do you do?",
+      "choices": [
+        "Mark the visit done and leave.",
+        "Use a photo of a different basket.",
+        "Tell the office you're running late and clean the basket properly."
+      ],
+      "correct": 2,
+      "why": "We can help with the schedule. We don't want customers finding missed work."
+    }
   },
   {
-    kicker: "Mistakes and equipment concerns", title: "Report it. Don't improvise.", takeaway: "Good technicians report concerns promptly, before a small issue becomes a larger one.",
-    photo: "/images/pump-proof-photo.png", photoAlt: "Pool equipment photo from Shipwrecked Pools",
-    visual: "escalate",
-    steps: [
-      {title:"Stop affected unsafe work",text:"Avoid moving or energized components; keep people away from the hazard."},
-      {title:"Document what you know",text:"Report observations, what happened, what you actually did and any appropriate photos."},
-      {title:"Escalate",text:"Follow the safety procedure. Only correct what you are qualified and authorized to correct."}
+    "kicker": "Equipment problems",
+    "title": "See a problem? Speak up.",
+    "takeaway": "It's okay to ask for help. Only fix things you've been trained and allowed to fix.",
+    "photo": "/images/pump-proof-photo.png",
+    "photoAlt": "Pool pump, motor and filter plumbing",
+    "visual": "escalate",
+    "steps": [
+      {
+        "title": "Stay safe",
+        "text": "Stop unsafe work. Don't touch powered or moving parts. Keep people away from danger."
+      },
+      {
+        "title": "Tell us what happened",
+        "text": "Share what you saw or heard, what you did and clear photos when safe."
+      },
+      {
+        "title": "Ask for help",
+        "text": "Follow our safety rules. Only fix things you're trained and allowed to fix."
+      }
     ],
-    check: {prompt:"You discover an unfamiliar equipment problem during a visit. Which information should management receive?",choices:["An unsupported diagnosis and a promise that you fixed it.","Observed condition, suitable evidence, what you safely did and what needs attention.","Nothing until the next visit."],correct:1,why:"Give management the evidence, not guesses. Stop any unsafe work and avoid unfamiliar repairs."}
+    "check": {
+      "prompt": "You find a pump problem you've never seen before. What should you tell the office?",
+      "choices": [
+        "Guess what's wrong and say you fixed it.",
+        "What you saw or heard, what you safely did and what still needs help.",
+        "Nothing until the next visit."
+      ],
+      "correct": 1,
+      "why": "Stop unsafe work and share the facts. Don't guess or try an unfamiliar repair."
+    }
   },
   {
-    kicker: "Report integrity", title: "The report must match reality.", takeaway: "Documentation is proof of the work—not a way to make unfinished work look complete.",
-    photo: "/images/difference-customer-service.jpg", photoAlt: "Shipwrecked Pools professional service imagery",
-    visual: "report",
-    steps: [
-      {title:"Record real results",text:"Actual readings, approved chemical amounts, completed tasks and relevant photos."},
-      {title:"Correct honestly",text:"Disclose errors promptly; correct through the approved process with an audit trail."},
-      {title:"Own repeated concerns",text:"Recurring documentation errors after coaching require management review under the approved accountability policy."}
+    "kicker": "Honest reports",
+    "title": "Only report what you did.",
+    "takeaway": "Your report is proof of the work. Be honest about every visit.",
+    "photo": "/images/proof-pool-comparison-2.png",
+    "photoAlt": "Before and after pool cleaning photos",
+    "visual": "report",
+    "steps": [
+      {
+        "title": "Use real results",
+        "text": "Enter your real water readings, approved chemical amounts used, work done and photos from that visit."
+      },
+      {
+        "title": "Made a mistake?",
+        "text": "Tell the office right away. Fix the report the right way so we can see what changed."
+      },
+      {
+        "title": "Be honest every time",
+        "text": "If reporting mistakes keep happening after we've coached you, we treat them as lying about the work."
+      }
     ],
-    check: {prompt:"Today's reading differs from the previous visit, and you are uncertain about it. Which report is honest?",choices:["Reuse the last result so the report looks consistent.","Enter a plausible reading from memory.","Verify through the authorized procedure, then report the actual result or unresolved issue."],correct:2,why:"Do not guess or copy old values. Truthful evidence and prompt disclosure protect customers and the company."}
+    "check": {
+      "prompt": "Today's water reading looks different from last week. You're not sure it's right. What do you do?",
+      "choices": [
+        "Copy last week's reading.",
+        "Guess a number that looks right.",
+        "Check it again using our testing rules. Report the real reading or tell the office if you're unsure."
+      ],
+      "correct": 2,
+      "why": "Never guess or copy old results. It's okay to ask for help if a reading doesn't make sense."
+    }
   },
   {
-    kicker: "Professionalism and perimeter security", title: "Leave the property protected.", takeaway: "We are guests at customer properties. Security is part of a finished visit.",
-    photo: "/images/difference-trusted-neighbors.jpg", photoAlt: "Shipwrecked Pools customer-property imagery",
-    visual: "secure",
-    steps: [
-      {title:"Respect the space",text:"Clean appropriate attire, respectful behavior, no smoking or vaping on the property, and no distracting personal phone use."},
-      {title:"Preserve the perimeter",text:"Restore barriers, close and lock gates as required, and verify actual closure."},
-      {title:"Don't ignore a hazard",text:"Document a compromised gate or fence and promptly follow management's safety direction."}
+    "kicker": "Respect and safety",
+    "title": "Leave the yard safe.",
+    "takeaway": "We're guests on each property. Make sure the pool area is secure before you leave.",
+    "photo": "/images/proof-pool-comparison-2.png",
+    "photoAlt": "Backyard swimming pool with a fence visible behind it",
+    "visual": "secure",
+    "steps": [
+      {
+        "title": "Respect the property",
+        "text": "Wear clean, suitable clothes. Be polite. No smoking or vaping. Don't use your phone for personal stuff that distracts you."
+      },
+      {
+        "title": "Check the gates and fences",
+        "text": "Leave gates and fences as you found them. Close and lock gates as required. Check that they actually latch."
+      },
+      {
+        "title": "Spot a broken gate?",
+        "text": "Tell the office right away, take a photo when safe and follow our safety instructions."
+      }
     ],
-    check: {prompt:"You used a gate to bring in your equipment. What is the last step before departing?",choices:["Verify the gate and perimeter are secured according to the property's authorized instructions.","Assume it closed when you pushed it.","Leave it open for a future visit if that is more convenient."],correct:0,why:"Verify the actual closure. Any compromised barrier must be reported and handled safely."}
+    "check": {
+      "prompt": "You came in through a customer's gate. What should you do before leaving?",
+      "choices": [
+        "Check that the gate and fence are secure. Lock the gate as required.",
+        "Push the gate shut and assume it latched.",
+        "Leave it open to make the next visit easier."
+      ],
+      "correct": 0,
+      "why": "Don't just assume it's shut. Check the latch and report any broken gate or fence."
+    }
   },
   {
-    kicker: "The final standard", title: "Finish strong.", takeaway: "Treat every customer's pool as if it were your own, and take pride in leaving it better than you found it.",
-    photo: "/images/services/weekly-services-detail.png", photoAlt: "Shipwrecked Pools pool care imagery",
-    visual: "finish",
-    steps: [
-      {title:"Finish the applicable work",text:"Inspect the result and ensure any legitimate exception is documented and escalated."},
-      {title:"Protect the property",text:"Check equipment state, tools and the perimeter. Verify the report truthfully matches the visit."},
-      {title:"Communicate",text:"Record customer requests and refer unauthorized pricing, repairs, credits or dates to management."},
-      {title:"Improve",text:"Notice problems before customers do. Accept coaching, ask for help and work within your qualification."}
+    "kicker": "Before you leave",
+    "title": "Finish strong!",
+    "takeaway": "Treat every pool like your own. Leave it better than you found it.",
+    "photo": "/images/acid-wash-proof-after.png",
+    "photoAlt": "Blue pool water and clean pool floor",
+    "visual": "finish",
+    "steps": [
+      {
+        "title": "Check your work",
+        "text": "Make sure the required work is done. Write down anything you couldn't do, why, and tell the office."
+      },
+      {
+        "title": "Leave it safe",
+        "text": "Check the pool equipment, collect your tools and secure gates and fences. Make sure your report is true."
+      },
+      {
+        "title": "Listen to customers",
+        "text": "Write down their requests. Send questions about prices, repairs, credits or dates to the office unless you're allowed to handle them."
+      },
+      {
+        "title": "Keep getting better",
+        "text": "Spot problems before customers do. Listen to feedback and ask for help when you need it."
+      }
     ],
-    check: {prompt:"Your customer asks whether a new piece of equipment can be installed next Tuesday. You are not authorized to schedule it. How do you respond?",choices:["Promise next Tuesday so they are satisfied.","Listen, document the request and send it to management without promising a date or price.","Ignore the request because it is outside the report."],correct:1,why:"Be helpful without making an unauthorized commitment. Finish the visit, report it accurately, and communicate what's needed."}
+    "check": {
+      "prompt": "A customer asks you to install new equipment next Tuesday. You aren't allowed to schedule repairs. What do you say?",
+      "choices": [
+        "Promise next Tuesday to make them happy.",
+        "Let them know you'll pass their request to the office. Don't promise a price or a date.",
+        "Ignore the request because it's not part of today's job."
+      ],
+      "correct": 1,
+      "why": "Be helpful and let the office handle the request. Don't make promises you're not allowed to make."
+    }
   }
 ];
 
@@ -112,7 +280,6 @@ const days = [1,3,7,30];
 const dateLabel = (ms:number) => new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"America/Chicago"}).format(new Date(ms));
 const primary = "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#123654] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#214b72] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40";
 const secondary = "inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#b9cce0] bg-white px-4 py-2 text-sm font-bold text-[#123654] hover:bg-[#f0f7fc] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40";
-const symbols = ["◈","✓","◎","↗","!","✓","▣","★"];
 const stepSymbols: Record<LessonCard["visual"], string[]> = {
   promise:["≈","⚙","✓"],visit:["◉","≈","✓","▤"],judgment:["▤","◉","✓","!"],schedule:["◷","✓","!"],escalate:["!","◉","↗"],report:["▤","✓","↻"],secure:["◇","▣","!"],finish:["✓","▣","↗","★"]
 };
@@ -132,31 +299,31 @@ function CheckPanel({check, selection, onSelect, onRetry}: {check:Check;selectio
   const answered=selection!==null;
   const right=selection===check.correct;
   return <div className="mt-5 rounded-2xl border border-[#d5e3ef] bg-[#f5f9fc] p-4 sm:p-5">
-    <div className="mb-2 flex items-center gap-2"><span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#dceaf7] text-sm font-black text-[#123654]">?</span><p className="text-xs font-extrabold uppercase tracking-wider text-[#366da9]">Knowledge check · untimed</p></div>
+    <div className="mb-2 flex items-center gap-2"><span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#dceaf7] text-sm font-black text-[#123654]">?</span><p className="text-xs font-extrabold uppercase tracking-wider text-[#366da9]">Quick check · no timer</p></div>
     <h4 className="text-base font-extrabold leading-snug text-[#123654] md:text-lg">{check.prompt}</h4>
     <div className="mt-3 space-y-2">{check.choices.map((choice,i)=><button key={choice} type="button" disabled={answered} onClick={()=>onSelect(i)} className={"flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left text-sm font-semibold leading-snug transition focus-visible:outline focus-visible:outline-2 disabled:cursor-default "+(answered&&i===selection?(right?"border-[#6bb58a] bg-[#e6f4eb] text-[#216943]":"border-[#dcb576] bg-[#fff3dc] text-[#805710]"):"border-[#d5e3ef] bg-white text-[#123654] enabled:hover:border-[#366da9] enabled:hover:bg-[#edf5fc]")}>
       <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#eaf2fa] text-xs font-black">{answered&&i===selection?(right?"✓":"×"):String.fromCharCode(65+i)}</span>{choice}
     </button>)}</div>
-    {answered && <div role="status" className={"sw-lesson-pop mt-3 rounded-xl p-3 text-sm leading-relaxed "+(right?"bg-[#e6f4eb] text-[#216943]":"bg-[#fff3dc] text-[#805710]")}><p className="font-extrabold">{right?"Correct — keep going!":"Not quite — try again."}</p><p className="mt-1">{check.why}</p>{!right&&<button type="button" onClick={onRetry} className={secondary+" mt-2"}>Try again</button>}</div>}
+    {answered && <div role="status" className={"sw-lesson-pop mt-3 rounded-xl p-3 text-sm leading-relaxed "+(right?"bg-[#e6f4eb] text-[#216943]":"bg-[#fff3dc] text-[#805710]")}><p className="font-extrabold">{right?"Nice work!":"Not quite. Give it another try!"}</p><p className="mt-1">{check.why}</p>{!right&&<button type="button" onClick={onRetry} className={secondary+" mt-2"}>Try again</button>}</div>}
   </div>;
 }
 
-function Visual({card,index}: {card:LessonCard;index:number}) {
-  // Existing website imagery is used as context, not as a literal report or proof.
-  return <div className="relative isolate min-h-[225px] overflow-hidden rounded-2xl bg-[#163b5a] sm:min-h-[270px]">
-    <Image fill src={card.photo} sizes="(min-width: 1024px) 40vw, 90vw" alt={card.photoAlt} className="object-cover"/>
-    <div className="absolute inset-0 bg-gradient-to-t from-[#09213eea] via-[#09213e45] to-[#09213e0a]"/>
-    <div className="absolute inset-x-0 bottom-0 p-4 text-white sm:p-5">
-      {card.visual==="judgment"?<div className="grid grid-cols-2 gap-2">
-        <div className="sw-lesson-enter rounded-xl border border-white/30 bg-[#143654d9] p-3"><p className="text-xs font-bold text-[#adf3cb]">✓ Evidence supports</p><p className="mt-1 text-sm font-extrabold">Documented alternative</p></div>
-        <div className="sw-lesson-enter rounded-xl border border-white/30 bg-[#143654d9] p-3"><p className="text-xs font-bold text-[#ffd7a2]">! Unsupported</p><p className="mt-1 text-sm font-extrabold">Skipped requirement</p></div>
-      </div>:card.visual==="visit"?<div className="grid grid-cols-4 gap-1.5">{card.steps.map((step,i)=><div key={step.title} style={{animationDelay:String(i*110)+"ms"}} className="sw-lesson-enter rounded-lg bg-[#143654d9] p-2 text-center"><span className="text-xl font-black">{stepSymbols.visit[i]}</span><p className="mt-1 text-xs font-bold">{step.title}</p></div>)}</div>
-      :<div className="sw-lesson-enter flex items-center gap-3"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/45 bg-white/20 text-2xl font-extrabold backdrop-blur-sm" aria-hidden="true">{symbols[index]}</div><p className="text-lg font-extrabold leading-tight sm:text-xl">{card.takeaway}</p></div>}
+function Visual({card}: {card:LessonCard}) {
+  // Use only verified pool and pool-equipment photos from the existing website.
+  const position=card.visual==="secure"?"object-top":"object-center";
+  return <div className="overflow-hidden rounded-2xl border border-[#d5e3ef] bg-[#f5f9fc]">
+    <div className={"relative isolate aspect-[16/10] overflow-hidden bg-[#163b5a] "+(card.visual==="secure"?"sm:aspect-[16/9]":"")}>
+      <Image fill src={card.photo} sizes="(min-width: 1024px) 40vw, 90vw" alt={card.photoAlt} className={"object-cover "+position}/>
+    </div>
+    <div className="space-y-3 p-4 sm:p-5">
+      <p className="sw-lesson-enter text-base font-extrabold leading-snug text-[#123654] sm:text-lg">{card.takeaway}</p>
+      {card.visual==="judgment"&&<div className="grid grid-cols-2 gap-2"><div className="sw-lesson-enter rounded-xl bg-[#e6f4eb] p-3 text-sm font-bold text-[#216943]">✓ Allowed switch + clear photos</div><div className="sw-lesson-enter rounded-xl bg-[#fff3dc] p-3 text-sm font-bold text-[#805710]">✕ Skipping required work</div></div>}
+      {card.visual==="visit"&&<div className="grid grid-cols-4 gap-1.5">{card.steps.map((step,i)=><div key={step.title} style={{animationDelay:String(i*110)+"ms"}} className="sw-lesson-enter rounded-lg bg-[#e4eef7] px-1 py-2 text-center text-[#123654]"><span aria-hidden="true" className="text-lg font-black">{stepSymbols.visit[i]}</span><p className="mt-1 text-[11px] font-bold leading-tight">{step.title}</p></div>)}</div>}
     </div>
   </div>;
 }
 
-export function ChapterOneLesson({onReviewedChange}:{onReviewedChange:(reviewed:boolean)=>void}) {
+export function ChapterOneLesson({onReviewedChange,onOpenAssessment}:{onReviewedChange:(reviewed:boolean)=>void;onOpenAssessment:()=>void}) {
   const [progress,setProgress]=useState<Progress>(initialProgress);
   const [ready,setReady]=useState(false);
   const [selection,setSelection]=useState<number|null>(null);
@@ -222,8 +389,8 @@ export function ChapterOneLesson({onReviewedChange}:{onReviewedChange:(reviewed:
     if(reviewSelection!==cards[reviewIndex].check?.correct)return;
     if(reviewDay!==null) {
       setProgress(p=>p.reviewDays.includes(reviewDay)?p:{...p,reviewDays:[...p.reviewDays,reviewDay]});
-      setReviewMessage("Scheduled practice completed. Your next review remains on the calendar.");
-    }else setReviewMessage("Practice completed. The scheduled review has not been cleared early.");
+      setReviewMessage("Nice work! Your next review is still scheduled.");
+    }else setReviewMessage("Nice work! You'll still have your scheduled review.");
     setShowReview(false);setReviewSelection(null);
   }
   function reset() {
@@ -240,7 +407,7 @@ export function ChapterOneLesson({onReviewedChange}:{onReviewedChange:(reviewed:
     `}</style>
     <div className="border-b border-[#dfe7ef] bg-[#f5f9fc] p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><p className="text-xs font-extrabold uppercase tracking-[0.13em] text-[#366da9]">Chapter 1 · Interactive lesson preview</p><h2 className="mt-1 text-2xl font-extrabold leading-tight sm:text-3xl">The Shipwrecked Standard</h2></div>
+        <div><p className="text-xs font-extrabold uppercase tracking-[0.13em] text-[#366da9]">Chapter 1 · Training activities</p><h2 className="mt-1 text-2xl font-extrabold leading-tight sm:text-3xl">The Shipwrecked Standard</h2></div>
         <span className="rounded-full border border-[#d5e3ef] bg-white px-3 py-2 text-sm font-extrabold tabular-nums">{progress.completed}/{cards.length} activities</span>
       </div>
       <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#dfe7ef]" role="progressbar" aria-label="Chapter 1 activities completed" aria-valuenow={progress.completed} aria-valuemin={0} aria-valuemax={cards.length}><div className="h-full rounded-full bg-[#2d8865] motion-safe:transition-all motion-safe:duration-500" style={{width:String(progress.completed/cards.length*100)+"%"}}/></div>
@@ -254,7 +421,7 @@ export function ChapterOneLesson({onReviewedChange}:{onReviewedChange:(reviewed:
         <h3 ref={lessonFocus} tabIndex={-1} className="mt-2 text-[clamp(1.65rem,3vw,2.3rem)] font-extrabold leading-tight tracking-tight focus:outline-none">{card.title}</h3>
       </div>
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-6">
-        <Visual card={card} index={progress.cursor}/>
+        <Visual card={card}/>
         <div className="space-y-2">
           {card.steps.map((step,i)=><div key={step.title} style={{animationDelay:String(i*90)+"ms"}} className="sw-lesson-enter flex items-start gap-3 rounded-xl border border-[#dfe7ef] bg-white p-3 sm:p-4">
             <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#eaf2fa] text-lg font-extrabold text-[#366da9]">{stepSymbols[card.visual][i]}</span>
@@ -266,28 +433,28 @@ export function ChapterOneLesson({onReviewedChange}:{onReviewedChange:(reviewed:
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <button type="button" className={secondary} disabled={progress.cursor===0} onClick={()=>go(progress.cursor-1)}>← Back</button>
         <div className="flex items-center gap-2">
-          {card.check&&!canContinue&&<span className="text-xs text-[#52667a]">Answer correctly to continue.</span>}
-          <button type="button" disabled={!canContinue||!ready} onClick={next} className={primary}>{progress.cursor===cards.length-1?"Complete chapter preview":"Continue"} <span aria-hidden="true">→</span></button>
+          {card.check&&!canContinue&&<span className="text-xs text-[#52667a]">Get it right to move on.</span>}
+          <button type="button" disabled={!canContinue||!ready} onClick={next} className={primary}>{progress.cursor===cards.length-1?"Finish Chapter 1":"Continue"} <span aria-hidden="true">→</span></button>
         </div>
       </div>
     </div>:<div className="p-4 sm:p-6">
       <div className="sw-lesson-pop rounded-2xl border border-[#d2e9dc] bg-gradient-to-br from-[#e7f5ed] to-white p-6 text-center">
         <div aria-hidden="true" className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-4 border-[#accfb9] bg-[#d5eddf] text-4xl font-black text-[#216943]">★</div>
-        <h3 ref={completionFocus} tabIndex={-1} className="mt-4 text-2xl font-extrabold focus:outline-none">Chapter reviewed!</h3>
-        <p className="mt-2 text-sm font-semibold text-[#216943]">Shipwrecked Standard · Preview milestone earned</p>
-        <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#52667a]">You've completed all eight interactive activities. This milestone is not a certification; the separate timed assessment and field verification are still required.</p>
-        <button type="button" onClick={()=>go(0)} className={secondary+" mt-4"}>Review chapter again</button>
+        <h3 ref={completionFocus} tabIndex={-1} className="mt-4 text-2xl font-extrabold focus:outline-none">Nice work! Chapter 1 is done.</h3>
+        <p className="mt-2 text-sm font-semibold text-[#216943]">Shipwrecked Standard badge earned</p>
+        <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#52667a]">You've finished all eight activities! Next, take the timed test. You'll also need to show what you can do on the job.</p>
+        <div className="mt-4 flex flex-wrap justify-center gap-2"><button type="button" onClick={onOpenAssessment} className={primary}>Go to Chapter 1 assessment →</button><button type="button" onClick={()=>go(0)} className={secondary}>Review chapter again</button></div>
       </div>
       <section className="mt-5 rounded-2xl border border-[#dfe7ef] bg-white p-4 sm:p-5">
         <h4 className="text-lg font-extrabold">Keep it fresh</h4>
-        <p className="mt-1 text-sm text-[#52667a]">Your automatic practice schedule prioritizes concepts you missed during the lesson.</p>
+        <p className="mt-1 text-sm text-[#52667a]">We'll check in with short reviews to help you remember what you learned, especially questions you missed.</p>
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{dueDates.map(d=><div key={d.day} className={"rounded-xl border p-3 "+(d.finished?"border-[#d2e9dc] bg-[#e7f5ed]":d.ms<=now?"border-[#dfbb7a] bg-[#fff5e2]":"border-[#dfe7ef] bg-[#f5f9fc]")}><p className="text-sm font-extrabold">Day {d.day}</p><p className="mt-1 text-xs text-[#52667a]">{dateLabel(d.ms)}</p><p className="mt-2 text-xs font-bold">{d.finished?"✓ Completed":d.ms<=now?"Due now":"Scheduled"}</p></div>)}</div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><p className="text-sm font-semibold">{due?"A review is due.":nextDue?"Next review: "+dateLabel(nextDue.ms):"All four reviews completed."}</p><button type="button" onClick={beginReview} className={primary}>{due?"Start due review":"Try a sample review"}</button></div>
         {reviewMessage&&<p role="status" className="mt-3 rounded-lg bg-[#e6f4eb] p-3 text-sm font-semibold text-[#216943]">{reviewMessage}</p>}
         {showReview&&cards[reviewIndex].check&&<div><CheckPanel check={cards[reviewIndex].check!} selection={reviewSelection} onSelect={setReviewSelection} onRetry={()=>setReviewSelection(null)}/><button type="button" onClick={finishReview} disabled={reviewSelection!==cards[reviewIndex].check?.correct} className={primary+" mt-3"}>Finish practice</button></div>}
-        <p className="mt-3 text-xs leading-relaxed text-[#52667a]">Preview schedule is stored on this browser only; no SMS reminders, official scores or employee data are collected. It does not replace the formal refresher assessment.</p>
+        <p className="mt-3 text-xs leading-relaxed text-[#52667a]">This demo saves reviews on this device only. No texts or official scores yet. These quick reviews don't replace your refresher test.</p>
       </section>
     </div>}
-    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#dfe7ef] px-4 py-3 text-xs text-[#52667a] sm:px-6"><span>Condensed learning preview · official SOP and question bank remain private.</span><button type="button" className="font-semibold underline underline-offset-4" onClick={reset}>Reset lesson preview</button></div>
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#dfe7ef] px-4 py-3 text-xs text-[#52667a] sm:px-6"><span>Practice preview only.</span><button type="button" className="font-semibold underline underline-offset-4" onClick={reset}>Reset lesson preview</button></div>
   </div>;
 }
