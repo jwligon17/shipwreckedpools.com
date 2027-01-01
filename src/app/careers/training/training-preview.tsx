@@ -9,6 +9,7 @@ import { chapterFourQuestions } from "./chapter-four-content";
 import { chapterFiveQuestions } from "./chapter-five-content";
 import { chapterSixQuestions } from "./chapter-six-content";
 import { chapterSevenQuestions } from "./chapter-seven-content";
+import { chapterEightQuestions } from "./chapter-eight-content";
 
 const parts = [
   { title: "Company Foundations", chapters: ["The Shipwrecked Standard", "Safety and Risk Management", "Daily Preparation and Route Management"] },
@@ -22,8 +23,8 @@ const parts = [
 
 type Question = { id: string; text: string; options: string[]; correct: string; seconds: number };
 type Answer = { id: string; text: string; selection: string | null; correct: boolean; elapsed: number; limit: number };
-type ChapterNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7;
-const availableChapters: readonly ChapterNumber[] = [1,2,3,4,5,6,7];
+type ChapterNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+const availableChapters: readonly ChapterNumber[] = [1,2,3,4,5,6,7,8];
 const chapterNames=parts.flatMap(part=>part.chapters);
 type Attempt = { chapter: ChapterNumber; kind: "Initial" | "Refresher"; date: string; score: number; answers: Answer[] };
 const mockQuestions: Question[] = [
@@ -99,7 +100,7 @@ function Notice({ children }: { children: React.ReactNode }) {
 
 export function EmployeePreview() {
   const [activeChapter, setActiveChapter] = useState<ChapterNumber>(1);
-  const [reviewedByChapter,setReviewedByChapter] = useState<Record<ChapterNumber,boolean>>({1:false,2:false,3:false,4:false,5:false,6:false,7:false});
+  const [reviewedByChapter,setReviewedByChapter] = useState<Record<ChapterNumber,boolean>>({1:false,2:false,3:false,4:false,5:false,6:false,7:false,8:false});
   const reviewed=reviewedByChapter[activeChapter];
   const setReviewedOne=useCallback((done:boolean)=>setReviewedByChapter(old=>old[1]===done?old:{...old,1:done}),[]);
   const setReviewedTwo=useCallback((done:boolean)=>setReviewedByChapter(old=>old[2]===done?old:{...old,2:done}),[]);
@@ -108,7 +109,8 @@ export function EmployeePreview() {
   const setReviewedFive=useCallback((done:boolean)=>setReviewedByChapter(old=>old[5]===done?old:{...old,5:done}),[]);
   const setReviewedSix=useCallback((done:boolean)=>setReviewedByChapter(old=>old[6]===done?old:{...old,6:done}),[]);
   const setReviewedSeven=useCallback((done:boolean)=>setReviewedByChapter(old=>old[7]===done?old:{...old,7:done}),[]);
-  const questionBank=activeChapter===1?mockQuestions:activeChapter===2?chapterTwoQuestions:activeChapter===3?chapterThreeQuestions:activeChapter===4?chapterFourQuestions:activeChapter===5?chapterFiveQuestions:activeChapter===6?chapterSixQuestions:chapterSevenQuestions;
+  const setReviewedEight=useCallback((done:boolean)=>setReviewedByChapter(old=>old[8]===done?old:{...old,8:done}),[]);
+  const questionBank=activeChapter===1?mockQuestions:activeChapter===2?chapterTwoQuestions:activeChapter===3?chapterThreeQuestions:activeChapter===4?chapterFourQuestions:activeChapter===5?chapterFiveQuestions:activeChapter===6?chapterSixQuestions:activeChapter===7?chapterSevenQuestions:chapterEightQuestions;
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<Answer[]>([]);
@@ -124,8 +126,9 @@ export function EmployeePreview() {
   const lessonFive=useRef<HTMLElement>(null);
   const lessonSix=useRef<HTMLElement>(null);
   const lessonSeven=useRef<HTMLElement>(null);
+  const lessonEight=useRef<HTMLElement>(null);
   function openLesson(chapter:ChapterNumber) {
-    (chapter===1?lessonOne:chapter===2?lessonTwo:chapter===3?lessonThree:chapter===4?lessonFour:chapter===5?lessonFive:chapter===6?lessonSix:lessonSeven).current?.scrollIntoView({behavior:"smooth",block:"start"});
+    (chapter===1?lessonOne:chapter===2?lessonTwo:chapter===3?lessonThree:chapter===4?lessonFour:chapter===5?lessonFive:chapter===6?lessonSix:chapter===7?lessonSeven:lessonEight).current?.scrollIntoView({behavior:"smooth",block:"start"});
   }
   function chooseChapter(chapter:ChapterNumber,scroll=false) {
     if(stage==="test")return;
@@ -227,6 +230,9 @@ export function EmployeePreview() {
       <section ref={lessonSeven} hidden={stage==="test"||activeChapter!==7} className={panel + " mt-8 scroll-mt-36 overflow-hidden"}>
         <ChapterLesson chapter={7} onReviewedChange={setReviewedSeven} onOpenAssessment={openAssessment}/>
       </section>
+      <section ref={lessonEight} hidden={stage==="test"||activeChapter!==8} className={panel + " mt-8 scroll-mt-36 overflow-hidden"}>
+        <ChapterLesson chapter={8} onReviewedChange={setReviewedEight} onOpenAssessment={openAssessment}/>
+      </section>
       <section ref={assessment} aria-labelledby="chapter-assessment" className={panel + " mt-10 scroll-mt-36 overflow-hidden border-[#b9cce0]"}>
         <div className="border-b border-[#dfe7ef] bg-[#123654] px-5 py-5 text-white md:px-7"><p className="text-xs font-bold uppercase tracking-wide text-[#c4d9ed]">Chapter {activeChapter} · Timed test</p><h2 id="chapter-assessment" className="mt-1 text-2xl font-extrabold text-white">Assessment</h2><p className="mt-1 text-sm text-[#e4eef7]">This is separate from the training activities.</p></div>
         <div className="p-5 md:p-7">
@@ -241,7 +247,7 @@ export function EmployeePreview() {
             <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-xl font-extrabold">Practice test complete</h3><p className="text-sm text-[#52667a]">{latest.kind} · {dateTime(latest.date)}</p></div><span className="rounded-xl bg-[#eaf2fa] px-5 py-3 text-2xl font-extrabold">{latest.score}%</span></div>
             <div className="mt-4 divide-y divide-[#e9eff5] rounded-xl border border-[#dfe7ef]">{latest.answers.map((a,i) => <div key={a.id} className="flex flex-wrap justify-between gap-2 p-3 text-sm"><div className="min-w-0 flex-1"><p className="font-semibold">{i+1}. {a.text}</p><p className="mt-1 text-xs text-[#52667a]">{a.selection ?? "No answer — timed out"}</p></div><div className="shrink-0 text-right"><p className={a.correct ? "font-bold text-[#216943]" : "font-bold text-[#9b5420]"}>{a.correct ? "Correct" : a.selection ? "Incorrect" : "Timeout"}</p><p className="text-xs tabular-nums text-[#52667a]">{(a.elapsed / 1000).toFixed(1)}s / {a.limit}s</p></div></div>)}</div>
             {activeChapter===2&&latest.score!==100&&<p className="mt-3 rounded-lg bg-[#fff5e2] p-3 text-sm font-semibold text-[#805710]">Review any missed safety rules before trying again. This practice score is not permission to work on equipment.</p>}
-            <button disabled={!reviewed} onClick={() => startTest("Refresher")} className={buttonPrimary + " mt-4"}>Take practice refresher</button><p className="mt-2 text-xs text-[#52667a]">See your refresher scores when you open Part {activeChapter>=4?2:1}. These are practice scores.</p>
+            <button disabled={!reviewed} onClick={() => startTest("Refresher")} className={buttonPrimary + " mt-4"}>Take practice refresher</button><p className="mt-2 text-xs text-[#52667a]">See your refresher scores when you open Part {parts.findIndex(p=>activeChapter>=p.start&&activeChapter<p.start+p.chapters.length)+1}. These are practice scores.</p>
           </div>}
         </div>
       </section>
