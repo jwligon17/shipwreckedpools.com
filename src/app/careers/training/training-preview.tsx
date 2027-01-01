@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { ChapterOneLesson } from "./chapter-one-lesson";
 
 const parts = [
   { title: "Company Foundations", chapters: ["The Shipwrecked Standard", "Safety and Risk Management", "Daily Preparation and Route Management"] },
@@ -17,9 +18,9 @@ type Question = { id: string; text: string; options: string[]; correct: string; 
 type Answer = { id: string; text: string; selection: string | null; correct: boolean; elapsed: number; limit: number };
 type Attempt = { kind: "Initial" | "Refresher"; date: string; score: number; answers: Answer[] };
 const mockQuestions: Question[] = [
-  { id: "demo-1", text: "In this preview, which action records that you have read the sample lesson?", options: ["Mark sample lesson reviewed", "Close your browser", "Refresh the page", "Open the admin view"], correct: "Mark sample lesson reviewed", seconds: 15 },
-  { id: "demo-2", text: "In the demonstration, what happens when a question's timer reaches zero?", options: ["The response is recorded as a timeout", "You receive full credit", "The timer starts again", "The last option is selected"], correct: "The response is recorded as a timeout", seconds: 20 },
-  { id: "demo-3", text: "Where can you view a completed refresher's score and date in this preview?", options: ["The refresher history", "The Careers application", "The website footer", "An advertisement"], correct: "The refresher history", seconds: 15 },
+  { id: "demo-1", text: "A technician's report lists a service that never happened. Which response is appropriate?", options: ["Disclose and correct the error through the approved process", "Keep the report unchanged", "Replace the report with a guessed result", "Wait to see if the customer complains"], correct: "Disclose and correct the error through the approved process", seconds: 15 },
+  { id: "demo-2", text: "Which statement best reflects ownership of a service visit?", options: ["Inspect the result and verify the actual completed work", "Finishing on time is the only measure", "A checked box always means the work is finished", "A customer must inspect every visit"], correct: "Inspect the result and verify the actual completed work", seconds: 20 },
+  { id: "demo-3", text: "A customer asks for an extra service outside the technician's authorization. What should be documented?", options: ["The request and referral to management", "An unapproved guaranteed price", "A date the technician has guessed", "Nothing because it is outside scope"], correct: "The request and referral to management", seconds: 15 },
 ];
 
 function shuffle<T>(items: readonly T[]) {
@@ -111,7 +112,7 @@ export function EmployeePreview() {
       <Header role="employee"/>
       <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#366da9]">Shipwrecked Pools</p>
       <h1 className="mt-2 text-[clamp(2.2rem,4vw,3.5rem)] font-extrabold leading-tight tracking-tight">Training Academy</h1>
-      <Notice><strong>Review-only preview.</strong> Sample progress and practice questions only. Real employee login, official Chapter 1 content, scores and SixthSail records are not connected. Demo activity resets when you leave this page.</Notice>
+      <Notice><strong>Review-only preview.</strong> Condensed interactive lesson and practice questions only. Chapter progress and review dates are saved on this browser; timed demo attempts reset on navigation. Official SOPs, employee authentication, assessment bank and SixthSail records remain private and are not connected.</Notice>
       <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_20rem]">
         <section className={panel + " p-5 md:p-6"}>
           <h2 className="text-lg font-extrabold">Your training progress</h2>
@@ -121,6 +122,7 @@ export function EmployeePreview() {
             <Stat icon="↻" label="Refreshers" value={String(refreshers.length)} active={refreshers.length > 0}/>
           </div>
           <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#e9eff5]" role="progressbar" aria-label="Chapters reviewed" aria-valuenow={reviewed ? 1 : 0} aria-valuemin={0} aria-valuemax={23}><div className="h-full rounded-full bg-[#366da9] transition-all" style={{width: reviewed ? "4.35%" : "0%"}}/></div>
+          <button type="button" className={buttonPrimary + " mt-4"} onClick={() => lesson.current?.scrollIntoView({behavior:"smooth",block:"start"})}>{reviewed ? "Review Chapter 1 again" : "Start / continue Chapter 1"} →</button>
         </section>
         <section className={panel + " p-5"}>
           <h2 className="text-lg font-extrabold">Employee sign-in</h2>
@@ -131,6 +133,23 @@ export function EmployeePreview() {
           <p className="mt-2 text-xs text-[#52667a]">Not connected — no phone numbers collected.</p>
         </section>
       </div>
+      <section ref={lesson} className={panel + " mt-8 scroll-mt-36 overflow-hidden"}>
+        <ChapterOneLesson onReviewedChange={setReviewed}/>
+        <div className="p-5 md:p-7">
+          {stage === "idle" && <><h3 className="text-lg font-extrabold">Try a timed assessment</h3><p className="mt-1 text-sm text-[#52667a]">3 illustrative timed practice questions · one at a time · elapsed time and timeouts shown in results. Official assessment bank remains private.</p><button disabled={!reviewed} onClick={() => startTest("Initial")} className={buttonPrimary + " mt-4"}>Start timed practice demo</button>{!reviewed && <p className="mt-2 text-xs text-[#52667a]">Complete the interactive chapter first.</p>}</>}
+          {stage === "test" && question && <>
+            <div className="flex items-center justify-between gap-3"><p className="text-sm font-bold">Question {index + 1} of {questions.length}</p><span aria-live="off" className={"rounded-full px-3 py-1 text-sm font-extrabold tabular-nums " + (remaining <= 5000 ? "bg-[#fff2d5] text-[#805710]" : "bg-[#eaf2fa] text-[#123654]")}>{Math.ceil(remaining / 1000)} sec</span></div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#e9eff5]"><div className="h-full rounded-full bg-[#366da9]" style={{width: String(Math.max(0, remaining / (question.seconds * 1000) * 100)) + "%"}}/></div>
+            <h3 className="mt-5 text-xl font-extrabold leading-snug">{question.text}</h3>
+            <div className="mt-4 grid gap-2 md:grid-cols-2">{question.options.map((choice, i) => <button key={choice} onClick={() => answer(choice)} className="flex items-center gap-3 rounded-lg border border-[#b9cce0] p-4 text-left text-sm font-semibold hover:bg-[#eaf2fa] focus-visible:outline focus-visible:outline-2"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f0f4f8] font-extrabold">{String.fromCharCode(65+i)}</span>{choice}</button>)}</div>
+          </>}
+          {stage === "results" && latest && <div>
+            <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-xl font-extrabold">Demo assessment complete</h3><p className="text-sm text-[#52667a]">{latest.kind} · {dateTime(latest.date)}</p></div><span className="rounded-xl bg-[#eaf2fa] px-5 py-3 text-2xl font-extrabold">{latest.score}%</span></div>
+            <div className="mt-4 divide-y divide-[#e9eff5] rounded-xl border border-[#dfe7ef]">{latest.answers.map((a,i) => <div key={a.id} className="flex flex-wrap justify-between gap-2 p-3 text-sm"><div className="min-w-0 flex-1"><p className="font-semibold">{i+1}. {a.text}</p><p className="mt-1 text-xs text-[#52667a]">{a.selection ?? "No answer — timed out"}</p></div><div className="shrink-0 text-right"><p className={a.correct ? "font-bold text-[#216943]" : "font-bold text-[#9b5420]"}>{a.correct ? "Correct" : a.selection ? "Incorrect" : "Timeout"}</p><p className="text-xs tabular-nums text-[#52667a]">{(a.elapsed / 1000).toFixed(1)}s / {a.limit}s</p></div></div>)}</div>
+            <button onClick={() => startTest("Refresher")} className={buttonPrimary + " mt-4"}>Take demo refresher</button><p className="mt-2 text-xs text-[#52667a]">Refreshers appear in Part 1 history. Not an official score.</p>
+          </div>}
+        </div>
+      </section>
       <div className="mt-8 flex items-end justify-between"><h2 className="text-xl font-extrabold">Your curriculum</h2><p className="text-xs text-[#52667a]">7 parts · 23 chapters</p></div>
       <div className="mt-3 space-y-3">
         {parts.map((part, p) => {
@@ -151,8 +170,8 @@ export function EmployeePreview() {
               {part.chapters.map((name, offset) => {
                 const number = part.start + offset;
                 return <div key={number} className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e9eff5] py-4 last:border-0">
-                  <div className="flex items-center gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#eaf2fa] text-sm font-extrabold">{number}</span><div><p className="text-sm font-bold">{name}</p><p className="mt-0.5 text-xs text-[#52667a]">{number === 1 ? (reviewed ? "Sample reviewed" : "Management expectations approved · private lesson pending secure access") : "Planned"}</p></div></div>
-                  {number === 1 && <button onClick={() => lesson.current?.scrollIntoView({behavior:"smooth",block:"start"})} className={buttonSecondary}>Open demo chapter</button>}
+                  <div className="flex items-center gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#eaf2fa] text-sm font-extrabold">{number}</span><div><p className="text-sm font-bold">{name}</p><p className="mt-0.5 text-xs text-[#52667a]">{number === 1 ? (reviewed ? "Preview reviewed" : "Interactive lesson · preview") : "Planned"}</p></div></div>
+                  {number === 1 && <button onClick={() => lesson.current?.scrollIntoView({behavior:"smooth",block:"start"})} className={buttonSecondary}>Open Chapter 1</button>}
                 </div>;
               })}
               {isFirst && <div className="mb-3 rounded-lg bg-[#f6f9fc] p-3">
@@ -164,29 +183,7 @@ export function EmployeePreview() {
         })}
       </div>
 
-      <section ref={lesson} className={panel + " mt-8 scroll-mt-36 overflow-hidden"}>
-        <div className="border-b border-[#dfe7ef] p-5 md:p-7">
-          <p className="text-xs font-bold uppercase tracking-wide text-[#366da9]">Chapter 1 · Demo interaction</p>
-          <h2 className="mt-2 text-2xl font-extrabold">The Shipwrecked Standard</h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#52667a]">The full management-reviewed lesson and question bank will be delivered only after authenticated access is configured. This sample shows how the review and timed assessment will work, without exposing the official bank.</p>
-          <blockquote className="mt-4 border-l-4 border-[#366da9] bg-[#f1f7fc] p-4 text-base font-bold">Take pride in leaving every customer's pool better than you found it.</blockquote>
-          <button type="button" onClick={() => setReviewed(true)} disabled={reviewed} className={buttonSecondary + " mt-4"}>{reviewed ? "✓ Sample lesson reviewed" : "Mark sample lesson reviewed"}</button>
-        </div>
-        <div className="p-5 md:p-7">
-          {stage === "idle" && <><h3 className="text-lg font-extrabold">Try a timed assessment</h3><p className="mt-1 text-sm text-[#52667a]">3 illustrative questions · one at a time · elapsed time and timeouts shown in results.</p><button disabled={!reviewed} onClick={() => startTest("Initial")} className={buttonPrimary + " mt-4"}>Start practice demo</button>{!reviewed && <p className="mt-2 text-xs text-[#52667a]">Mark the sample lesson reviewed first.</p>}</>}
-          {stage === "test" && question && <>
-            <div className="flex items-center justify-between gap-3"><p className="text-sm font-bold">Question {index + 1} of {questions.length}</p><span aria-live="off" className={"rounded-full px-3 py-1 text-sm font-extrabold tabular-nums " + (remaining <= 5000 ? "bg-[#fff2d5] text-[#805710]" : "bg-[#eaf2fa] text-[#123654]")}>{Math.ceil(remaining / 1000)} sec</span></div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#e9eff5]"><div className="h-full rounded-full bg-[#366da9]" style={{width: String(Math.max(0, remaining / (question.seconds * 1000) * 100)) + "%"}}/></div>
-            <h3 className="mt-5 text-xl font-extrabold leading-snug">{question.text}</h3>
-            <div className="mt-4 grid gap-2 md:grid-cols-2">{question.options.map((choice, i) => <button key={choice} onClick={() => answer(choice)} className="flex items-center gap-3 rounded-lg border border-[#b9cce0] p-4 text-left text-sm font-semibold hover:bg-[#eaf2fa] focus-visible:outline focus-visible:outline-2"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f0f4f8] font-extrabold">{String.fromCharCode(65+i)}</span>{choice}</button>)}</div>
-          </>}
-          {stage === "results" && latest && <div>
-            <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-xl font-extrabold">Demo assessment complete</h3><p className="text-sm text-[#52667a]">{latest.kind} · {dateTime(latest.date)}</p></div><span className="rounded-xl bg-[#eaf2fa] px-5 py-3 text-2xl font-extrabold">{latest.score}%</span></div>
-            <div className="mt-4 divide-y divide-[#e9eff5] rounded-xl border border-[#dfe7ef]">{latest.answers.map((a,i) => <div key={a.id} className="flex flex-wrap justify-between gap-2 p-3 text-sm"><div className="min-w-0 flex-1"><p className="font-semibold">{i+1}. {a.text}</p><p className="mt-1 text-xs text-[#52667a]">{a.selection ?? "No answer — timed out"}</p></div><div className="shrink-0 text-right"><p className={a.correct ? "font-bold text-[#216943]" : "font-bold text-[#9b5420]"}>{a.correct ? "Correct" : a.selection ? "Incorrect" : "Timeout"}</p><p className="text-xs tabular-nums text-[#52667a]">{(a.elapsed / 1000).toFixed(1)}s / {a.limit}s</p></div></div>)}</div>
-            <button onClick={() => startTest("Refresher")} className={buttonPrimary + " mt-4"}>Take demo refresher</button><p className="mt-2 text-xs text-[#52667a]">Refreshers appear in Part 1 history. Not an official score.</p>
-          </div>}
-        </div>
-      </section>
+
     </div>
   </div>;
 }
