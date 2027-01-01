@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { chapterTwoCards } from "./chapter-two-content";
+import { chapterThreeCards } from "./chapter-three-content";
 
 type Check = { prompt: string; choices: string[]; correct: number; why: string };
 export type LessonCard = {
@@ -324,10 +325,10 @@ function Visual({card}: {card:LessonCard}) {
   </div>;
 }
 
-export function ChapterLesson({chapter,onReviewedChange,onOpenAssessment}:{chapter:1|2;onReviewedChange:(reviewed:boolean)=>void;onOpenAssessment:()=>void}) {
-  const cards=chapter===1?chapterOneCards:chapterTwoCards;
-  const title=chapter===1?"The Shipwrecked Standard":"Safety and Risk Management";
-  const storageKey=chapter===1?"shipwrecked-academy-public-preview-ch1-v2":"shipwrecked-academy-public-preview-ch2-v1";
+export function ChapterLesson({chapter,onReviewedChange,onOpenAssessment}:{chapter:1|2|3;onReviewedChange:(reviewed:boolean)=>void;onOpenAssessment:()=>void}) {
+  const cards=chapter===1?chapterOneCards:chapter===2?chapterTwoCards:chapterThreeCards;
+  const title=chapter===1?"The Shipwrecked Standard":chapter===2?"Safety and Risk Management":"Daily Preparation and Route Management";
+  const storageKey=chapter===1?"shipwrecked-academy-public-preview-ch1-v2":chapter===2?"shipwrecked-academy-public-preview-ch2-v1":"shipwrecked-academy-public-preview-ch3-v1";
   const [progress,setProgress]=useState<Progress>(initialProgress);
   const [ready,setReady]=useState(false);
   const [selection,setSelection]=useState<number|null>(null);
@@ -445,7 +446,7 @@ export function ChapterLesson({chapter,onReviewedChange,onOpenAssessment}:{chapt
       <div className="sw-lesson-pop rounded-2xl border border-[#d2e9dc] bg-gradient-to-br from-[#e7f5ed] to-white p-6 text-center">
         <div aria-hidden="true" className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-4 border-[#accfb9] bg-[#d5eddf] text-4xl font-black text-[#216943]">★</div>
         <h3 ref={completionFocus} tabIndex={-1} className="mt-4 text-2xl font-extrabold focus:outline-none">Nice work! Chapter {chapter} is done.</h3>
-        <p className="mt-2 text-sm font-semibold text-[#216943]">{chapter===1?"Shipwrecked Standard":"Safety Basics"} badge earned</p>
+        <p className="mt-2 text-sm font-semibold text-[#216943]">{chapter===1?"Shipwrecked Standard":chapter===2?"Safety Basics":"Route Ready"} badge earned</p>
         <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#52667a]">You've finished all {chapter===1?"eight":cards.length} activities! Next, take the timed test. You'll also need to show what you can do on the job.</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2"><button type="button" onClick={onOpenAssessment} className={primary}>Go to Chapter {chapter} assessment →</button><button type="button" onClick={()=>go(0)} className={secondary}>Review chapter again</button></div>
       </div>

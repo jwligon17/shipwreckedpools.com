@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChapterLesson } from "./chapter-one-lesson";
 import { chapterTwoQuestions } from "./chapter-two-content";
+import { chapterThreeQuestions } from "./chapter-three-content";
 
 const parts = [
   { title: "Company Foundations", chapters: ["The Shipwrecked Standard", "Safety and Risk Management", "Daily Preparation and Route Management"] },
@@ -17,7 +18,7 @@ const parts = [
 
 type Question = { id: string; text: string; options: string[]; correct: string; seconds: number };
 type Answer = { id: string; text: string; selection: string | null; correct: boolean; elapsed: number; limit: number };
-type ChapterNumber = 1 | 2;
+type ChapterNumber = 1 | 2 | 3;
 type Attempt = { chapter: ChapterNumber; kind: "Initial" | "Refresher"; date: string; score: number; answers: Answer[] };
 const mockQuestions: Question[] = [
   {
@@ -92,11 +93,12 @@ function Notice({ children }: { children: React.ReactNode }) {
 
 export function EmployeePreview() {
   const [activeChapter, setActiveChapter] = useState<ChapterNumber>(1);
-  const [reviewedByChapter,setReviewedByChapter] = useState<Record<ChapterNumber,boolean>>({1:false,2:false});
+  const [reviewedByChapter,setReviewedByChapter] = useState<Record<ChapterNumber,boolean>>({1:false,2:false,3:false});
   const reviewed=reviewedByChapter[activeChapter];
   const setReviewedOne=useCallback((done:boolean)=>setReviewedByChapter(old=>old[1]===done?old:{...old,1:done}),[]);
   const setReviewedTwo=useCallback((done:boolean)=>setReviewedByChapter(old=>old[2]===done?old:{...old,2:done}),[]);
-  const questionBank=activeChapter===1?mockQuestions:chapterTwoQuestions;
+  const setReviewedThree=useCallback((done:boolean)=>setReviewedByChapter(old=>old[3]===done?old:{...old,3:done}),[]);
+  const questionBank=activeChapter===1?mockQuestions:activeChapter===2?chapterTwoQuestions:chapterThreeQuestions;
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<Answer[]>([]);
@@ -107,8 +109,9 @@ export function EmployeePreview() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const lessonOne = useRef<HTMLElement>(null);
   const lessonTwo = useRef<HTMLElement>(null);
+  const lessonThree = useRef<HTMLElement>(null);
   function openLesson(chapter:ChapterNumber) {
-    (chapter===1?lessonOne:lessonTwo).current?.scrollIntoView({behavior:"smooth",block:"start"});
+    (chapter===1?lessonOne:chapter===2?lessonTwo:lessonThree).current?.scrollIntoView({behavior:"smooth",block:"start"});
   }
   function chooseChapter(chapter:ChapterNumber,scroll=false) {
     if(stage==="test")return;
@@ -121,8 +124,8 @@ export function EmployeePreview() {
   const startAt = useRef(0);
   const answered = useRef(false);
   const latest = attempts.filter(a=>a.chapter===activeChapter).at(-1);
-  const testedCount=([1,2] as const).filter(ch=>attempts.some(a=>a.chapter===ch)).length;
-  const reviewedCount=Number(reviewedByChapter[1])+Number(reviewedByChapter[2]);
+  const testedCount=([1,2,3] as const).filter(ch=>attempts.some(a=>a.chapter===ch)).length;
+  const reviewedCount=Number(reviewedByChapter[1])+Number(reviewedByChapter[2])+Number(reviewedByChapter[3]);
   const refreshers = attempts.filter(a => a.kind === "Refresher");
   const question = questions[index];
 
@@ -174,8 +177,8 @@ export function EmployeePreview() {
         <section className={panel + " p-5 md:p-6"}>
           <h2 className="text-lg font-extrabold">Ready to learn?</h2>
           <p className="mt-2 text-sm text-[#52667a]">Choose a chapter. Learn at your own speed, then take the timed test when you’re ready.</p>
-          <div className="mt-4 grid gap-2 sm:grid-cols-2" aria-label="Choose chapter">
-            {([1,2] as const).map(chapter=><button key={chapter} type="button" disabled={stage==="test"} aria-pressed={activeChapter===chapter} onClick={()=>chooseChapter(chapter)} className={"rounded-xl border p-3 text-left transition disabled:opacity-50 "+(activeChapter===chapter?"border-[#366da9] bg-[#eaf2fa]":"border-[#dfe7ef] bg-white hover:bg-[#f5f9fc]")}><span className="block text-xs font-bold text-[#366da9]">Chapter {chapter}</span><span className="mt-1 block text-sm font-extrabold">{parts[0].chapters[chapter-1]}</span></button>)}
+          <div className="mt-4 grid gap-2 sm:grid-cols-3" aria-label="Choose chapter">
+            {([1,2,3] as const).map(chapter=><button key={chapter} type="button" disabled={stage==="test"} aria-pressed={activeChapter===chapter} onClick={()=>chooseChapter(chapter)} className={"rounded-xl border p-3 text-left transition disabled:opacity-50 "+(activeChapter===chapter?"border-[#366da9] bg-[#eaf2fa]":"border-[#dfe7ef] bg-white hover:bg-[#f5f9fc]")}><span className="block text-xs font-bold text-[#366da9]">Chapter {chapter}</span><span className="mt-1 block text-sm font-extrabold">{parts[0].chapters[chapter-1]}</span></button>)}
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             <button type="button" disabled={stage==="test"} className={buttonPrimary} onClick={()=>openLesson(activeChapter)}>{reviewed?"Review":"Start / continue"} Chapter {activeChapter} →</button>
@@ -196,6 +199,9 @@ export function EmployeePreview() {
       </section>
       <section ref={lessonTwo} hidden={stage==="test"||activeChapter!==2} className={panel + " mt-8 scroll-mt-36 overflow-hidden"}>
         <ChapterLesson chapter={2} onReviewedChange={setReviewedTwo} onOpenAssessment={openAssessment}/>
+      </section>
+      <section ref={lessonThree} hidden={stage==="test"||activeChapter!==3} className={panel + " mt-8 scroll-mt-36 overflow-hidden"}>
+        <ChapterLesson chapter={3} onReviewedChange={setReviewedThree} onOpenAssessment={openAssessment}/>
       </section>
       <section ref={assessment} aria-labelledby="chapter-assessment" className={panel + " mt-10 scroll-mt-36 overflow-hidden border-[#b9cce0]"}>
         <div className="border-b border-[#dfe7ef] bg-[#123654] px-5 py-5 text-white md:px-7"><p className="text-xs font-bold uppercase tracking-wide text-[#c4d9ed]">Chapter {activeChapter} · Timed test</p><h2 id="chapter-assessment" className="mt-1 text-2xl font-extrabold text-white">Assessment</h2><p className="mt-1 text-sm text-[#e4eef7]">This is separate from the training activities.</p></div>
@@ -235,7 +241,7 @@ export function EmployeePreview() {
                 </div>
               {part.chapters.map((name, offset) => {
                 const number = part.start + offset;
-                const available=number===1||number===2;
+                const available=number===1||number===2||number===3;
                 const chapterLast=attempts.filter(a=>a.chapter===number).at(-1);
                 const chapterRefresherCount=refreshers.filter(a=>a.chapter===number).length;
                 return <div key={number} className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e9eff5] py-4 last:border-0">
