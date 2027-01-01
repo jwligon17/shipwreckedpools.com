@@ -68,7 +68,7 @@ const cards: LessonCard[] = [
         "When every box is checked, even if you haven't checked the pool."
       ],
       "correct": 1,
-      "why": "Finish the job, check your work and keep the property safe. Tell the office about anything you can't finish. Your report must match what you did."
+      "why": "Finish the job, check your work and keep the property safe. Tell leadership about anything you can't finish. Your report must match what you did."
     }
   },
   {
@@ -93,13 +93,13 @@ const cards: LessonCard[] = [
       },
       {
         "title": "Not sure?",
-        "text": "Do the required task safely, or ask the office for help. Finish all the other required tasks."
+        "text": "Do the required task safely, or ask leadership for help. Finish all the other required tasks."
       }
     ],
     "check": {
       "prompt": "The pool floor looks clean, but the customer requires vacuuming every visit. What do you do?",
       "choices": [
-        "Vacuum as required, or tell the office if you can't do it safely.",
+        "Vacuum as required, or tell leadership if you can't do it safely.",
         "Skip vacuuming because the pool looks clean.",
         "Mark vacuuming done without doing it."
       ],
@@ -117,15 +117,15 @@ const cards: LessonCard[] = [
     "steps": [
       {
         "title": "Let us know early",
-        "text": "Tell the office if you're running behind. Tell us when you think you'll be done."
+        "text": "Tell leadership if you're running behind. Tell us when you think you'll be done."
       },
       {
         "title": "Finish the right way",
-        "text": "Do the required work well. Follow any changes the office makes to your route."
+        "text": "Do the required work well. Follow any changes leadership makes to your route."
       },
       {
         "title": "Don't hide missed work",
-        "text": "Never skip a required task without telling the office or mark unfinished work as done."
+        "text": "Never skip a required task without telling leadership or mark unfinished work as done."
       }
     ],
     "check": {
@@ -133,7 +133,7 @@ const cards: LessonCard[] = [
       "choices": [
         "Mark the visit done and leave.",
         "Use a photo of a different basket.",
-        "Tell the office you're running late and clean the basket properly."
+        "Tell leadership you're running late and clean the basket properly."
       ],
       "correct": 2,
       "why": "We can help with the schedule. We don't want customers finding missed work."
@@ -161,7 +161,7 @@ const cards: LessonCard[] = [
       }
     ],
     "check": {
-      "prompt": "You find a pump problem you've never seen before. What should you tell the office?",
+      "prompt": "You find a pump problem you've never seen before. What should you tell leadership?",
       "choices": [
         "Guess what's wrong and say you fixed it.",
         "What you saw or heard, what you safely did and what still needs help.",
@@ -185,7 +185,7 @@ const cards: LessonCard[] = [
       },
       {
         "title": "Made a mistake?",
-        "text": "Tell the office right away. Fix the report the right way so we can see what changed."
+        "text": "Tell leadership right away. Fix the report the right way so we can see what changed."
       },
       {
         "title": "Be honest every time",
@@ -197,7 +197,7 @@ const cards: LessonCard[] = [
       "choices": [
         "Copy last week's reading.",
         "Guess a number that looks right.",
-        "Check it again using our testing rules. Report the real reading or tell the office if you're unsure."
+        "Check it again using our testing rules. Report the real reading or tell leadership if you're unsure."
       ],
       "correct": 2,
       "why": "Never guess or copy old results. It's okay to ask for help if a reading doesn't make sense."
@@ -221,7 +221,7 @@ const cards: LessonCard[] = [
       },
       {
         "title": "Spot a broken gate?",
-        "text": "Tell the office right away, take a photo when safe and follow our safety instructions."
+        "text": "Tell leadership right away, take a photo when safe and follow our safety instructions."
       }
     ],
     "check": {
@@ -245,7 +245,7 @@ const cards: LessonCard[] = [
     "steps": [
       {
         "title": "Check your work",
-        "text": "Make sure the required work is done. Write down anything you couldn't do, why, and tell the office."
+        "text": "Make sure the required work is done. Write down anything you couldn't do, why, and tell leadership."
       },
       {
         "title": "Leave it safe",
@@ -253,7 +253,7 @@ const cards: LessonCard[] = [
       },
       {
         "title": "Listen to customers",
-        "text": "Write down their requests. Send questions about prices, repairs, credits or dates to the office unless you're allowed to handle them."
+        "text": "Write down their requests. Send questions about prices, repairs, credits or dates to leadership unless you're allowed to handle them."
       },
       {
         "title": "Keep getting better",
@@ -264,11 +264,11 @@ const cards: LessonCard[] = [
       "prompt": "A customer asks you to install new equipment next Tuesday. You aren't allowed to schedule repairs. What do you say?",
       "choices": [
         "Promise next Tuesday to make them happy.",
-        "Let them know you'll pass their request to the office. Don't promise a price or a date.",
+        "Let them know you'll pass their request to leadership. Don't promise a price or a date.",
         "Ignore the request because it's not part of today's job."
       ],
       "correct": 1,
-      "why": "Be helpful and let the office handle the request. Don't make promises you're not allowed to make."
+      "why": "Be helpful and let leadership handle the request. Don't make promises you're not allowed to make."
     }
   }
 ];

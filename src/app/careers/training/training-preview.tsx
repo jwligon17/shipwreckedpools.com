@@ -22,12 +22,12 @@ const mockQuestions: Question[] = [
     "id": "demo-1",
     "text": "Your report says you cleaned a basket, but you forgot to clean it. What do you do?",
     "options": [
-      "Tell the office and fix the report and missed work as directed.",
+      "Tell leadership and fix the report and missed work as directed.",
       "Leave the report as it is.",
       "Guess what the basket looked like.",
       "Wait for the customer to complain."
     ],
-    "correct": "Tell the office and fix the report and missed work as directed.",
+    "correct": "Tell leadership and fix the report and missed work as directed.",
     "seconds": 15
   },
   {
@@ -46,12 +46,12 @@ const mockQuestions: Question[] = [
     "id": "demo-3",
     "text": "A customer asks for extra work you aren't allowed to approve. What do you do?",
     "options": [
-      "Write down the request and tell the office.",
+      "Write down the request and tell leadership.",
       "Give them a price without asking.",
       "Promise a day you can do it.",
       "Ignore their request."
     ],
-    "correct": "Write down the request and tell the office.",
+    "correct": "Write down the request and tell leadership.",
     "seconds": 15
   }
 ];
