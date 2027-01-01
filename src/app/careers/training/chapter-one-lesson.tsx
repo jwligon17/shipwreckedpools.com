@@ -4,12 +4,14 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { chapterTwoCards } from "./chapter-two-content";
 import { chapterThreeCards } from "./chapter-three-content";
+import { chapterFourCards } from "./chapter-four-content";
 
 type Check = { prompt: string; choices: string[]; correct: number; why: string };
 export type LessonCard = {
   kicker: string; title: string; takeaway: string; photo: string; photoAlt: string;
   visual: "promise" | "visit" | "judgment" | "schedule" | "escalate" | "report" | "secure" | "finish";
   steps: { title: string; text: string }[]; check?: Check;
+  diagram?: { kind: "flow" | "pool" | "parts" | "media"; items: { label: string; description: string }[] };
 };
 
 // Public, fictional learning examples. The private SOP and official timed
@@ -310,6 +312,29 @@ function CheckPanel({check, selection, onSelect, onRetry}: {check:Check;selectio
   </div>;
 }
 
+function AnatomyDiagram({diagram}: {diagram:NonNullable<LessonCard["diagram"]>}) {
+  const [selected,setSelected]=useState(0);
+  const info=diagram.items[selected]??diagram.items[0];
+  function part(i:number,extra="") {
+    const item=diagram.items[i];
+    return <button key={item.label} type="button" aria-pressed={selected===i} onClick={()=>setSelected(i)} className={"relative min-h-[44px] rounded-lg border px-2.5 py-2 text-left text-xs font-bold leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 "+(selected===i?"border-[#123654] bg-[#123654] text-white shadow-sm":"border-[#87b1c8] bg-white text-[#123654] hover:bg-[#eaf5fa]")+" "+extra}>{diagram.kind==="flow"&&<span className="mr-1 tabular-nums">{i+1}.</span>}{item.label}</button>;
+  }
+  return <div className="rounded-xl border border-[#c7dce9] bg-white p-3">
+    <p className="text-sm font-extrabold text-[#123654]">{diagram.kind==="flow"?"Follow the water":diagram.kind==="pool"?"Pool cross-section":diagram.kind==="parts"?"Pump and motor parts":"Filter media"}</p>
+    <p className="mt-1 text-xs text-[#52667a]">Tap a part to learn what it does. Simplified diagram.</p>
+    {diagram.kind==="pool"?<div className="relative mt-3 h-44 overflow-hidden rounded-b-[2rem] border-x-4 border-b-4 border-[#8d9dac] bg-[#f6f7f5]">
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 top-8 border-t-2 border-[#56b5d3] bg-[#d6f0fa]"/>
+      <div className="absolute left-2 top-4">{part(0)}</div>
+      <div className="absolute right-2 top-16">{part(2)}</div>
+      <div className="absolute bottom-2 left-1/2 -translate-x-1/2">{part(1)}</div>
+    </div>:diagram.kind==="flow"?<div className="mt-3 grid gap-1.5">{diagram.items.map((item,i)=><div key={item.label} className="flex items-center gap-2">{part(i,"flex-1")}{i<diagram.items.length-1&&<span aria-hidden="true" className="text-base font-black text-[#366da9]">↓</span>}{i===diagram.items.length-1&&<span aria-hidden="true" className="text-base font-black text-[#366da9]">↻</span>}</div>)}</div>:<div className="mt-3 grid grid-cols-3 gap-1.5">{diagram.items.map((item,i)=><div key={item.label} className="min-w-0">
+      {diagram.kind==="media"&&<div aria-hidden="true" className="mb-1.5 h-10 rounded border border-[#c7dce9]" style={{backgroundColor:i===0?"#f1dfbb":i===1?"#e6eff5":"#e4e9ec",backgroundImage:i===0?"radial-gradient(#a58c63 1px, transparent 2px)":i===1?"repeating-linear-gradient(90deg,#a9c2d3 0,#a9c2d3 2px,#e6eff5 2px,#e6eff5 6px)":"repeating-linear-gradient(45deg,#bac6cf 0,#bac6cf 1px,transparent 1px,transparent 5px)",backgroundSize:i===0?"6px 6px":undefined}}/>}
+      {part(i,"w-full")}
+    </div>)}</div>}
+    <p role="status" className="mt-3 rounded-lg bg-[#eaf4fa] p-3 text-sm leading-relaxed text-[#123654]"><strong>{info.label}:</strong> {info.description}</p>
+  </div>;
+}
+
 function Visual({card}: {card:LessonCard}) {
   // Use only verified pool and pool-equipment photos from the existing website.
   const position=card.visual==="secure"?"object-top":"object-center";
@@ -319,16 +344,17 @@ function Visual({card}: {card:LessonCard}) {
     </div>
     <div className="space-y-3 p-4 sm:p-5">
       <p className="sw-lesson-enter text-base font-extrabold leading-snug text-[#123654] sm:text-lg">{card.takeaway}</p>
+      {card.diagram&&<AnatomyDiagram key={card.title} diagram={card.diagram}/>}
       {card.visual==="judgment"&&<div className="grid grid-cols-2 gap-2"><div className="sw-lesson-enter rounded-xl bg-[#e6f4eb] p-3 text-sm font-bold text-[#216943]">✓ Allowed switch + clear photos</div><div className="sw-lesson-enter rounded-xl bg-[#fff3dc] p-3 text-sm font-bold text-[#805710]">✕ Skipping required work</div></div>}
       {card.visual==="visit"&&<div className="grid grid-cols-4 gap-1.5">{card.steps.map((step,i)=><div key={step.title} style={{animationDelay:String(i*110)+"ms"}} className="sw-lesson-enter rounded-lg bg-[#e4eef7] px-1 py-2 text-center text-[#123654]"><span aria-hidden="true" className="text-lg font-black">{stepSymbols.visit[i]}</span><p className="mt-1 text-[11px] font-bold leading-tight">{step.title}</p></div>)}</div>}
     </div>
   </div>;
 }
 
-export function ChapterLesson({chapter,onReviewedChange,onOpenAssessment}:{chapter:1|2|3;onReviewedChange:(reviewed:boolean)=>void;onOpenAssessment:()=>void}) {
-  const cards=chapter===1?chapterOneCards:chapter===2?chapterTwoCards:chapterThreeCards;
-  const title=chapter===1?"The Shipwrecked Standard":chapter===2?"Safety and Risk Management":"Daily Preparation and Route Management";
-  const storageKey=chapter===1?"shipwrecked-academy-public-preview-ch1-v2":chapter===2?"shipwrecked-academy-public-preview-ch2-v1":"shipwrecked-academy-public-preview-ch3-v1";
+export function ChapterLesson({chapter,onReviewedChange,onOpenAssessment}:{chapter:1|2|3|4;onReviewedChange:(reviewed:boolean)=>void;onOpenAssessment:()=>void}) {
+  const cards=chapter===1?chapterOneCards:chapter===2?chapterTwoCards:chapter===3?chapterThreeCards:chapterFourCards;
+  const title=chapter===1?"The Shipwrecked Standard":chapter===2?"Safety and Risk Management":chapter===3?"Daily Preparation and Route Management":"The Anatomy of a Swimming Pool";
+  const storageKey=chapter===1?"shipwrecked-academy-public-preview-ch1-v2":chapter===2?"shipwrecked-academy-public-preview-ch2-v1":chapter===3?"shipwrecked-academy-public-preview-ch3-v1":"shipwrecked-academy-public-preview-ch4-v1";
   const [progress,setProgress]=useState<Progress>(initialProgress);
   const [ready,setReady]=useState(false);
   const [selection,setSelection]=useState<number|null>(null);
@@ -446,7 +472,7 @@ export function ChapterLesson({chapter,onReviewedChange,onOpenAssessment}:{chapt
       <div className="sw-lesson-pop rounded-2xl border border-[#d2e9dc] bg-gradient-to-br from-[#e7f5ed] to-white p-6 text-center">
         <div aria-hidden="true" className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-4 border-[#accfb9] bg-[#d5eddf] text-4xl font-black text-[#216943]">★</div>
         <h3 ref={completionFocus} tabIndex={-1} className="mt-4 text-2xl font-extrabold focus:outline-none">Nice work! Chapter {chapter} is done.</h3>
-        <p className="mt-2 text-sm font-semibold text-[#216943]">{chapter===1?"Shipwrecked Standard":chapter===2?"Safety Basics":"Route Ready"} badge earned</p>
+        <p className="mt-2 text-sm font-semibold text-[#216943]">{chapter===1?"Shipwrecked Standard":chapter===2?"Safety Basics":chapter===3?"Route Ready":"Pool Parts"} badge earned</p>
         <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#52667a]">You've finished all {chapter===1?"eight":cards.length} activities! Next, take the timed test. You'll also need to show what you can do on the job.</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2"><button type="button" onClick={onOpenAssessment} className={primary}>Go to Chapter {chapter} assessment →</button><button type="button" onClick={()=>go(0)} className={secondary}>Review chapter again</button></div>
       </div>
