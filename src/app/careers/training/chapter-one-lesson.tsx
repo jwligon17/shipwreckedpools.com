@@ -7,10 +7,12 @@ import { chapterThreeCards } from "./chapter-three-content";
 import { chapterFourCards } from "./chapter-four-content";
 import { chapterFiveCards } from "./chapter-five-content";
 import { chapterSixCards } from "./chapter-six-content";
+import { chapterSevenCards } from "./chapter-seven-content";
 
 type Check = { prompt: string; choices: string[]; correct: number; why: string };
 export type LessonCard = {
   kicker: string; title: string; takeaway: string; photo: string; photoAlt: string;
+  photoReference?: {label: string; url: string};
   visual: "promise" | "visit" | "judgment" | "schedule" | "escalate" | "report" | "secure" | "finish";
   steps: { title: string; text: string }[]; check?: Check;
   diagram?: { kind: "flow" | "pool" | "parts" | "media" | "steps" | "basket" | "zones" | "lanes"; title?: string; items: { label: string; description: string }[] };
@@ -355,16 +357,17 @@ function Visual({card}: {card:LessonCard}) {
     <div className="space-y-3 p-4 sm:p-5">
       <p className="sw-lesson-enter text-base font-extrabold leading-snug text-[#123654] sm:text-lg">{card.takeaway}</p>
       {card.diagram&&<AnatomyDiagram key={card.title} diagram={card.diagram}/>}
+      {card.photoReference&&<a href={card.photoReference.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center text-sm font-bold text-[#366da9] underline underline-offset-4">{card.photoReference.label} ↗</a>}
       {card.visual==="judgment"&&<div className="grid grid-cols-2 gap-2"><div className="sw-lesson-enter rounded-xl bg-[#e6f4eb] p-3 text-sm font-bold text-[#216943]">✓ Allowed switch + clear photos</div><div className="sw-lesson-enter rounded-xl bg-[#fff3dc] p-3 text-sm font-bold text-[#805710]">✕ Skipping required work</div></div>}
       {card.visual==="visit"&&<div className="grid grid-cols-4 gap-1.5">{card.steps.map((step,i)=><div key={step.title} style={{animationDelay:String(i*110)+"ms"}} className="sw-lesson-enter rounded-lg bg-[#e4eef7] px-1 py-2 text-center text-[#123654]"><span aria-hidden="true" className="text-lg font-black">{stepSymbols.visit[i]}</span><p className="mt-1 text-[11px] font-bold leading-tight">{step.title}</p></div>)}</div>}
     </div>
   </div>;
 }
 
-export function ChapterLesson({chapter,onReviewedChange,onOpenAssessment}:{chapter:1|2|3|4|5|6;onReviewedChange:(reviewed:boolean)=>void;onOpenAssessment:()=>void}) {
-  const cards=chapter===1?chapterOneCards:chapter===2?chapterTwoCards:chapter===3?chapterThreeCards:chapter===4?chapterFourCards:chapter===5?chapterFiveCards:chapterSixCards;
-  const title=chapter===1?"The Shipwrecked Standard":chapter===2?"Safety and Risk Management":chapter===3?"Daily Preparation and Route Management":chapter===4?"The Anatomy of a Swimming Pool":chapter===5?"Surface Cleaning and Skimmer Baskets":"Brushing and Vacuuming";
-  const storageKey=chapter===1?"shipwrecked-academy-public-preview-ch1-v2":chapter===2?"shipwrecked-academy-public-preview-ch2-v1":chapter===3?"shipwrecked-academy-public-preview-ch3-v1":chapter===4?"shipwrecked-academy-public-preview-ch4-v1":chapter===5?"shipwrecked-academy-public-preview-ch5-v1":"shipwrecked-academy-public-preview-ch6-v1";
+export function ChapterLesson({chapter,onReviewedChange,onOpenAssessment}:{chapter:1|2|3|4|5|6|7;onReviewedChange:(reviewed:boolean)=>void;onOpenAssessment:()=>void}) {
+  const cards=chapter===1?chapterOneCards:chapter===2?chapterTwoCards:chapter===3?chapterThreeCards:chapter===4?chapterFourCards:chapter===5?chapterFiveCards:chapter===6?chapterSixCards:chapterSevenCards;
+  const title=chapter===1?"The Shipwrecked Standard":chapter===2?"Safety and Risk Management":chapter===3?"Daily Preparation and Route Management":chapter===4?"The Anatomy of a Swimming Pool":chapter===5?"Surface Cleaning and Skimmer Baskets":chapter===6?"Brushing and Vacuuming":"Automatic and Robotic Cleaners";
+  const storageKey=chapter===1?"shipwrecked-academy-public-preview-ch1-v2":chapter===2?"shipwrecked-academy-public-preview-ch2-v1":chapter===3?"shipwrecked-academy-public-preview-ch3-v1":chapter===4?"shipwrecked-academy-public-preview-ch4-v1":chapter===5?"shipwrecked-academy-public-preview-ch5-v1":chapter===6?"shipwrecked-academy-public-preview-ch6-v1":"shipwrecked-academy-public-preview-ch7-v1";
   const [progress,setProgress]=useState<Progress>(initialProgress);
   const [ready,setReady]=useState(false);
   const [selection,setSelection]=useState<number|null>(null);
@@ -482,7 +485,7 @@ export function ChapterLesson({chapter,onReviewedChange,onOpenAssessment}:{chapt
       <div className="sw-lesson-pop rounded-2xl border border-[#d2e9dc] bg-gradient-to-br from-[#e7f5ed] to-white p-6 text-center">
         <div aria-hidden="true" className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-4 border-[#accfb9] bg-[#d5eddf] text-4xl font-black text-[#216943]">★</div>
         <h3 ref={completionFocus} tabIndex={-1} className="mt-4 text-2xl font-extrabold focus:outline-none">Nice work! Chapter {chapter} is done.</h3>
-        <p className="mt-2 text-sm font-semibold text-[#216943]">{chapter===1?"Shipwrecked Standard":chapter===2?"Safety Basics":chapter===3?"Route Ready":chapter===4?"Pool Parts":chapter===5?"Surface Ready":"Floor & Walls Ready"} badge earned</p>
+        <p className="mt-2 text-sm font-semibold text-[#216943]">{chapter===1?"Shipwrecked Standard":chapter===2?"Safety Basics":chapter===3?"Route Ready":chapter===4?"Pool Parts":chapter===5?"Surface Ready":chapter===6?"Floor & Walls Ready":"Robot Ready"} badge earned</p>
         <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#52667a]">You've finished all {chapter===1?"eight":cards.length} activities! Next, take the timed test. You'll also need to show what you can do on the job.</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2"><button type="button" onClick={onOpenAssessment} className={primary}>Go to Chapter {chapter} assessment →</button><button type="button" onClick={()=>go(0)} className={secondary}>Review chapter again</button></div>
       </div>
