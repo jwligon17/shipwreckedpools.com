@@ -1,0 +1,241 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+
+const parts = [
+  { title: "Company Foundations", chapters: ["The Shipwrecked Standard", "Safety and Risk Management", "Daily Preparation and Route Management"] },
+  { title: "Physical Pool Cleaning", chapters: ["The Anatomy of a Swimming Pool", "Surface Cleaning and Skimmer Baskets", "Brushing and Vacuuming", "Automatic and Robotic Cleaners"] },
+  { title: "Equipment and Troubleshooting", chapters: ["Pool Pumps and Circulation", "Pool Filtration Systems", "Pool Automation and Auxiliary Equipment"] },
+  { title: "Water Chemistry", chapters: ["Water Chemistry Fundamentals", "Water Testing and Measurement", "Chemical Selection and Dosing", "Diagnosing Water Quality Problems"] },
+  { title: "Specialized Services", chapters: ["Hot Tubs and Spas", "Commercial Pool Service", "Service Types and Customer Exceptions"] },
+  { title: "Reporting and Quality Control", chapters: ["Skimmer Service Reports", "Final Inspection Before Departure", "Customer Communication and Problem Escalation"] },
+  { title: "Employee Performance and Development", chapters: ["Employee Performance Standards", "Technician Qualifications", "Accountability and Professional Growth"] },
+].map((part, i, all) => ({ ...part, start: 1 + all.slice(0, i).reduce((n, p) => n + p.chapters.length, 0) }));
+
+type Question = { id: string; text: string; options: string[]; correct: string; seconds: number };
+type Answer = { id: string; text: string; selection: string | null; correct: boolean; elapsed: number; limit: number };
+type Attempt = { kind: "Initial" | "Refresher"; date: string; score: number; answers: Answer[] };
+const mockQuestions: Question[] = [
+  { id: "demo-1", text: "In this preview, which action records that you have read the sample lesson?", options: ["Mark sample lesson reviewed", "Close your browser", "Refresh the page", "Open the admin view"], correct: "Mark sample lesson reviewed", seconds: 15 },
+  { id: "demo-2", text: "In the demonstration, what happens when a question's timer reaches zero?", options: ["The response is recorded as a timeout", "You receive full credit", "The timer starts again", "The last option is selected"], correct: "The response is recorded as a timeout", seconds: 20 },
+  { id: "demo-3", text: "Where can you view a completed refresher's score and date in this preview?", options: ["The refresher history", "The Careers application", "The website footer", "An advertisement"], correct: "The refresher history", seconds: 15 },
+];
+
+function shuffle<T>(items: readonly T[]) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+const dateTime = (date: string) => new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(date));
+const money = (value: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
+const buttonPrimary = "inline-flex items-center justify-center rounded-lg bg-[#123654] px-4 py-3 text-sm font-bold text-white hover:bg-[#214b72] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+const buttonSecondary = "inline-flex items-center justify-center rounded-lg border border-[#b9cce0] bg-white px-4 py-3 text-sm font-bold text-[#123654] hover:bg-[#edf5fc] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50";
+const panel = "rounded-2xl border border-[#dfe7ef] bg-white shadow-sm";
+function Stat({ icon, label, value, detail, active = false }: { icon: string; label: string; value: string; detail?: string; active?: boolean }) {
+  return <div className="min-w-0 text-left">
+    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#52667a]"><span aria-hidden="true" className={"inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-bold " + (active ? "bg-[#e6f4eb] text-[#216943]" : "bg-[#eef3f8] text-[#52667a]")}>{icon}</span>{label}</div>
+    <p className="mt-1.5 text-sm font-extrabold text-[#123654]">{value}</p>{detail && <p className="mt-0.5 text-[11px] leading-snug text-[#52667a]">{detail}</p>}
+  </div>;
+}
+function Header({ role }: { role: "employee" | "admin" }) {
+  return <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
+    <Link href="/careers" className="text-sm font-semibold underline underline-offset-4">Back to Careers</Link>
+    <nav aria-label="Training preview views" className="flex flex-wrap gap-2">
+      <Link href="/careers/training" aria-current={role === "employee" ? "page" : undefined} className={role === "employee" ? buttonPrimary : buttonSecondary}>Employee preview</Link>
+      <Link href="/careers/training/admin" aria-current={role === "admin" ? "page" : undefined} className={role === "admin" ? buttonPrimary : buttonSecondary}>Admin preview</Link>
+    </nav>
+  </div>;
+}
+function Notice({ children }: { children: React.ReactNode }) {
+  return <div className="mt-4 rounded-xl border border-[#e9ca89] bg-[#fffaee] px-4 py-3 text-sm leading-relaxed text-[#735313]">{children}</div>;
+}
+
+export function EmployeePreview() {
+  const [reviewed, setReviewed] = useState(false);
+  const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [answers, setAnswers] = useState<Answer[]>([]);
+  const [index, setIndex] = useState(0);
+  const [remaining, setRemaining] = useState(0);
+  const [kind, setKind] = useState<Attempt["kind"]>("Initial");
+  const [stage, setStage] = useState<"idle" | "test" | "results">("idle");
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const lesson = useRef<HTMLDivElement>(null);
+  const startAt = useRef(0);
+  const answered = useRef(false);
+  const latest = attempts.at(-1);
+  const refreshers = attempts.filter(a => a.kind === "Refresher");
+  const question = questions[index];
+
+  function startTest(type: Attempt["kind"]) {
+    const next = shuffle(mockQuestions).map(q => ({ ...q, options: shuffle(q.options) }));
+    setQuestions(next); setAnswers([]); setIndex(0); setKind(type); setRemaining(next[0].seconds * 1000);
+    answered.current = true; setStage("test");
+  }
+  function answer(selection: string | null) {
+    if (stage !== "test" || !question || answered.current) return;
+    answered.current = true;
+    const elapsed = Math.max(0, performance.now() - startAt.current);
+    const expired = elapsed >= question.seconds * 1000;
+    const correct = !expired && selection === question.correct;
+    const result = { id: question.id, text: question.text, selection: expired ? null : selection, correct, elapsed: Math.min(elapsed, question.seconds * 1000), limit: question.seconds };
+    const nextAnswers = [...answers, result]; setAnswers(nextAnswers);
+    if (index + 1 === questions.length) {
+      const score = Math.round(100 * nextAnswers.filter(a => a.correct).length / nextAnswers.length);
+      setAttempts(old => [...old, { kind, date: new Date().toISOString(), score, answers: nextAnswers }]); setStage("results");
+    } else {
+      setIndex(index + 1); setRemaining(questions[index + 1].seconds * 1000);
+    }
+  }
+  useEffect(() => {
+    if (stage !== "test" || !question) return;
+    answered.current = false;
+    startAt.current = performance.now();
+    const tick = () => {
+      const ms = Math.max(0, question.seconds * 1000 - (performance.now() - startAt.current));
+      setRemaining(ms);
+      if (ms === 0) answer(null);
+    };
+    const interval = window.setInterval(tick, 100);
+    return () => window.clearInterval(interval);
+    // The current question and answers are fixed for each interval.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, index, question]);
+
+  return <div className="bg-[#f6f9fc] text-navy">
+    <div className="container-page pb-16 pt-[calc(var(--header-stack-height)+2rem)] md:pb-24">
+      <Header role="employee"/>
+      <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#366da9]">Shipwrecked Pools</p>
+      <h1 className="mt-2 text-[clamp(2.2rem,4vw,3.5rem)] font-extrabold leading-tight tracking-tight">Training Academy</h1>
+      <Notice><strong>Review-only preview.</strong> Sample progress and practice questions only. Real employee login, official Chapter 1 content, scores and SixthSail records are not connected. Demo activity resets when you leave this page.</Notice>
+      <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_20rem]">
+        <section className={panel + " p-5 md:p-6"}>
+          <h2 className="text-lg font-extrabold">Your training progress</h2>
+          <div className="mt-4 grid grid-cols-3 gap-3">
+            <Stat icon="✓" label="Reviewed" value={(reviewed ? "1" : "0") + " / 23"} active={reviewed}/>
+            <Stat icon="◎" label="Tested" value={(latest ? "1" : "0") + " / 23"} active={!!latest}/>
+            <Stat icon="↻" label="Refreshers" value={String(refreshers.length)} active={refreshers.length > 0}/>
+          </div>
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#e9eff5]" role="progressbar" aria-label="Chapters reviewed" aria-valuenow={reviewed ? 1 : 0} aria-valuemin={0} aria-valuemax={23}><div className="h-full rounded-full bg-[#366da9] transition-all" style={{width: reviewed ? "4.35%" : "0%"}}/></div>
+        </section>
+        <section className={panel + " p-5"}>
+          <h2 className="text-lg font-extrabold">Employee sign-in</h2>
+          <p className="mt-1 text-sm text-[#52667a]">Individual, invite-only SMS verification.</p>
+          <label className="mt-3 block text-xs font-bold text-[#52667a]" htmlFor="demo-phone">Mobile number</label>
+          <input id="demo-phone" disabled placeholder="(•••) •••-••••" className="mt-1 block w-full rounded-lg border border-[#dfe7ef] bg-[#f5f7fa] px-3 py-2 text-sm"/>
+          <button disabled className={buttonPrimary + " mt-2 w-full"}>Send verification code</button>
+          <p className="mt-2 text-xs text-[#52667a]">Not connected — no phone numbers collected.</p>
+        </section>
+      </div>
+      <div className="mt-8 flex items-end justify-between"><h2 className="text-xl font-extrabold">Your curriculum</h2><p className="text-xs text-[#52667a]">7 parts · 23 chapters</p></div>
+      <div className="mt-3 space-y-3">
+        {parts.map((part, p) => {
+          const isFirst = p === 0;
+          return <details key={part.title} open={isFirst ? true : undefined} className={panel + " group overflow-hidden"}>
+            <summary className="cursor-pointer list-none px-4 py-4 md:px-6 [&::-webkit-details-marker]:hidden">
+              <div className="grid items-center gap-4 md:grid-cols-[minmax(0,1fr)_minmax(19rem,2fr)_1.2rem]">
+                <div><p className="text-xs font-bold uppercase tracking-wide text-[#366da9]">Part {p + 1}</p><h3 className="mt-1 text-base font-extrabold">{part.title}</h3><p className="mt-1 text-xs text-[#52667a]">{part.chapters.length} chapters</p></div>
+                <div className="grid grid-cols-3 gap-2.5 md:gap-5">
+                  <Stat icon="✓" label="Reviewed" value={(isFirst && reviewed ? "1" : "0") + " / " + part.chapters.length} active={isFirst && reviewed}/>
+                  <Stat icon="◎" label="Tested" value={isFirst && latest ? latest.score + "%" : "Not tested"} detail={isFirst && latest ? dateTime(latest.date) : "0 / " + part.chapters.length} active={isFirst && !!latest}/>
+                  <Stat icon="↻" label="Refreshers" value={String(isFirst ? refreshers.length : 0)} detail={isFirst && refreshers.length ? "Expand history below" : undefined} active={isFirst && refreshers.length > 0}/>
+                </div>
+                <span aria-hidden="true" className="hidden text-xl text-[#52667a] transition group-open:rotate-180 md:block">⌄</span>
+              </div>
+            </summary>
+            <div className="border-t border-[#dfe7ef] px-4 md:px-6">
+              {part.chapters.map((name, offset) => {
+                const number = part.start + offset;
+                return <div key={number} className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e9eff5] py-4 last:border-0">
+                  <div className="flex items-center gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#eaf2fa] text-sm font-extrabold">{number}</span><div><p className="text-sm font-bold">{name}</p><p className="mt-0.5 text-xs text-[#52667a]">{number === 1 ? (reviewed ? "Sample reviewed" : "Management expectations approved · private lesson pending secure access") : "Planned"}</p></div></div>
+                  {number === 1 && <button onClick={() => lesson.current?.scrollIntoView({behavior:"smooth",block:"start"})} className={buttonSecondary}>Open demo chapter</button>}
+                </div>;
+              })}
+              {isFirst && <div className="mb-3 rounded-lg bg-[#f6f9fc] p-3">
+                <button className="flex w-full items-center justify-between gap-3 text-sm font-bold" aria-expanded={historyOpen} onClick={() => setHistoryOpen(o => !o)}>Refresher history ({refreshers.length}) <span aria-hidden="true">{historyOpen ? "−" : "+"}</span></button>
+                {historyOpen && <div className="mt-3 space-y-2">{refreshers.length ? refreshers.map((attempt, i) => <div key={i} className="flex items-center justify-between rounded-md border border-[#dfe7ef] bg-white p-3 text-sm"><span>Chapter 1 · {dateTime(attempt.date)}</span><strong>{attempt.score}%</strong></div>) : <p className="text-sm text-[#52667a]">No demo refreshers completed.</p>}</div>}
+              </div>}
+            </div>
+          </details>;
+        })}
+      </div>
+
+      <section ref={lesson} className={panel + " mt-8 scroll-mt-36 overflow-hidden"}>
+        <div className="border-b border-[#dfe7ef] p-5 md:p-7">
+          <p className="text-xs font-bold uppercase tracking-wide text-[#366da9]">Chapter 1 · Demo interaction</p>
+          <h2 className="mt-2 text-2xl font-extrabold">The Shipwrecked Standard</h2>
+          <p className="mt-2 text-sm leading-relaxed text-[#52667a]">The full management-reviewed lesson and question bank will be delivered only after authenticated access is configured. This sample shows how the review and timed assessment will work, without exposing the official bank.</p>
+          <blockquote className="mt-4 border-l-4 border-[#366da9] bg-[#f1f7fc] p-4 text-base font-bold">Take pride in leaving every customer's pool better than you found it.</blockquote>
+          <button type="button" onClick={() => setReviewed(true)} disabled={reviewed} className={buttonSecondary + " mt-4"}>{reviewed ? "✓ Sample lesson reviewed" : "Mark sample lesson reviewed"}</button>
+        </div>
+        <div className="p-5 md:p-7">
+          {stage === "idle" && <><h3 className="text-lg font-extrabold">Try a timed assessment</h3><p className="mt-1 text-sm text-[#52667a]">3 illustrative questions · one at a time · elapsed time and timeouts shown in results.</p><button disabled={!reviewed} onClick={() => startTest("Initial")} className={buttonPrimary + " mt-4"}>Start practice demo</button>{!reviewed && <p className="mt-2 text-xs text-[#52667a]">Mark the sample lesson reviewed first.</p>}</>}
+          {stage === "test" && question && <>
+            <div className="flex items-center justify-between gap-3"><p className="text-sm font-bold">Question {index + 1} of {questions.length}</p><span aria-live="off" className={"rounded-full px-3 py-1 text-sm font-extrabold tabular-nums " + (remaining <= 5000 ? "bg-[#fff2d5] text-[#805710]" : "bg-[#eaf2fa] text-[#123654]")}>{Math.ceil(remaining / 1000)} sec</span></div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#e9eff5]"><div className="h-full rounded-full bg-[#366da9]" style={{width: String(Math.max(0, remaining / (question.seconds * 1000) * 100)) + "%"}}/></div>
+            <h3 className="mt-5 text-xl font-extrabold leading-snug">{question.text}</h3>
+            <div className="mt-4 grid gap-2 md:grid-cols-2">{question.options.map((choice, i) => <button key={choice} onClick={() => answer(choice)} className="flex items-center gap-3 rounded-lg border border-[#b9cce0] p-4 text-left text-sm font-semibold hover:bg-[#eaf2fa] focus-visible:outline focus-visible:outline-2"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f0f4f8] font-extrabold">{String.fromCharCode(65+i)}</span>{choice}</button>)}</div>
+          </>}
+          {stage === "results" && latest && <div>
+            <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-xl font-extrabold">Demo assessment complete</h3><p className="text-sm text-[#52667a]">{latest.kind} · {dateTime(latest.date)}</p></div><span className="rounded-xl bg-[#eaf2fa] px-5 py-3 text-2xl font-extrabold">{latest.score}%</span></div>
+            <div className="mt-4 divide-y divide-[#e9eff5] rounded-xl border border-[#dfe7ef]">{latest.answers.map((a,i) => <div key={a.id} className="flex flex-wrap justify-between gap-2 p-3 text-sm"><div className="min-w-0 flex-1"><p className="font-semibold">{i+1}. {a.text}</p><p className="mt-1 text-xs text-[#52667a]">{a.selection ?? "No answer — timed out"}</p></div><div className="shrink-0 text-right"><p className={a.correct ? "font-bold text-[#216943]" : "font-bold text-[#9b5420]"}>{a.correct ? "Correct" : a.selection ? "Incorrect" : "Timeout"}</p><p className="text-xs tabular-nums text-[#52667a]">{(a.elapsed / 1000).toFixed(1)}s / {a.limit}s</p></div></div>)}</div>
+            <button onClick={() => startTest("Refresher")} className={buttonPrimary + " mt-4"}>Take demo refresher</button><p className="mt-2 text-xs text-[#52667a]">Refreshers appear in Part 1 history. Not an official score.</p>
+          </div>}
+        </div>
+      </section>
+    </div>
+  </div>;
+}
+
+type Cost = { label: string; amount: number };
+type Event = { date: string; category: string; status: "Confirmed" | "Needs review"; source: string; cost: number; chapter: string };
+const sampleEmployees = [
+  { name: "Sample Technician A", role: "Route technician", reviewed: 8, score: 92, refreshers: 2, costs: [{label:"Regular service labor + employer burden",amount:820},{label:"Incremental callback labor + burden",amount:54},{label:"Customer credits",amount:60},{label:"Verified equipment-related incremental cost",amount:0}], events: [{date:"Dec 29",category:"Basket service omitted",status:"Confirmed",source:"SixthSail · sample flag A-01",cost:54,chapter:"5 — Surface Cleaning and Skimmer Baskets"},{date:"Dec 30",category:"Incomplete service",status:"Confirmed",source:"SixthSail · sample flag A-02",cost:60,chapter:"19 — Final Inspection Before Departure"},{date:"Dec 31",category:"Equipment issue",status:"Needs review",source:"SixthSail · sample flag A-03",cost:0,chapter:"8 — Pool Pumps and Circulation"}], history:[{date:"Dec 29, 2026",chapter:"5",score:95},{date:"Dec 30, 2026",chapter:"19",score:92}] },
+  { name: "Sample Technician B", role: "Route technician", reviewed: 6, score: 90, refreshers: 1, costs: [{label:"Regular service labor + employer burden",amount:675},{label:"Incremental callback labor + burden",amount:36},{label:"Customer credits",amount:0},{label:"Verified equipment-related incremental cost",amount:0}], events: [{date:"Dec 30",category:"Report exception",status:"Confirmed",source:"SixthSail · sample flag B-01",cost:36,chapter:"18 — Skimmer Service Reports"}], history:[{date:"Dec 30, 2026",chapter:"18",score:90}] },
+] satisfies {name:string;role:string;reviewed:number;score:number;refreshers:number;costs:Cost[];events:Event[];history:{date:string;chapter:string;score:number}[]}[];
+const sum = (costs: Cost[]) => costs.reduce((n,c) => n+c.amount,0);
+
+export function AdminPreview() {
+  const [filter,setFilter] = useState("all");
+  const employees = filter === "all" ? sampleEmployees : sampleEmployees.filter((_,i)=>String(i)===filter);
+  const confirmed = employees.reduce((n,e)=>n+e.events.filter(x=>x.status==="Confirmed").length,0);
+  const pending = employees.reduce((n,e)=>n+e.events.filter(x=>x.status==="Needs review").length,0);
+  const refreshers = employees.reduce((n,e)=>n+e.refreshers,0);
+  const total = employees.reduce((n,e)=>n+sum(e.costs),0);
+  const extra = employees.reduce((n,e)=>n+sum(e.costs.slice(1)),0);
+  return <div className="bg-[#f6f9fc] text-navy">
+    <div className="container-page pb-16 pt-[calc(var(--header-stack-height)+2rem)] md:pb-24">
+      <Header role="admin"/>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#366da9]">Shipwrecked Pools · Management</p><h1 className="mt-2 text-[clamp(2.2rem,4vw,3.5rem)] font-extrabold leading-tight tracking-tight">Training &amp; Accountability</h1><p className="mt-2 text-sm text-[#52667a]">Employee competencies, verified service issues, corrective training and incremental operating cost.</p></div>
+        <div className="rounded-lg border border-[#dfe7ef] bg-white px-4 py-3 text-sm font-semibold">Sample reporting period: Dec 28–31, 2026</div>
+      </div>
+      <Notice><strong>Admin layout preview · simulated data.</strong> This page contains fictional sample technicians and costs, not live employees or SixthSail records. Production access must enforce SMS verification and the administrator role on the server.</Notice>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3"><h2 className="font-extrabold">Team overview</h2><label className="flex items-center gap-2 text-sm font-semibold">Technician <select value={filter} onChange={e=>setFilter(e.target.value)} className="rounded-lg border border-[#b9cce0] bg-white px-3 py-2"><option value="all">All sample technicians</option>{sampleEmployees.map((e,i)=><option key={e.name} value={String(i)}>{e.name}</option>)}</select></label></div>
+      <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-5">
+        {[["Confirmed infractions",String(confirmed),"Reviewed evidence"],["Flags awaiting review",String(pending),"Not counted as confirmed"],["Completed refreshers",String(refreshers),"All sample attempts"],["Incremental issue cost",money(extra),"Verified sample costs"],["Total employee cost",money(total),"Regular cost + incremental"]].map(([label,value,detail])=><div key={label} className={panel+" p-4"}><p className="text-xs font-bold text-[#52667a]">{label}</p><p className="mt-2 text-2xl font-extrabold tabular-nums">{value}</p><p className="mt-1 text-xs leading-snug text-[#52667a]">{detail}</p></div>)}
+      </div>
+      <section className={panel+" mt-6 overflow-hidden"}>
+        <div className="border-b border-[#dfe7ef] p-5"><h2 className="text-lg font-extrabold">Technician performance</h2><p className="mt-1 text-sm text-[#52667a]">Expand a technician to inspect evidence, refresher history and cost categories.</p></div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[850px] text-left text-sm">
+            <thead className="bg-[#f0f5fa] text-xs font-bold text-[#52667a]"><tr>{["Technician","Reviewed","Latest test","Confirmed","Pending flags","Refreshers","Issue cost","Total cost"].map(h=><th key={h} className="whitespace-nowrap px-4 py-3">{h}</th>)}</tr></thead>
+            <tbody className="divide-y divide-[#e9eff5]">{employees.map(e=><tr key={e.name}><td className="px-4 py-4 font-bold">{e.name}<p className="text-xs font-normal text-[#52667a]">{e.role}</p></td><td className="px-4 py-4">{e.reviewed}/23</td><td className="px-4 py-4 font-bold">{e.score}%</td><td className="px-4 py-4">{e.events.filter(x=>x.status==="Confirmed").length}</td><td className="px-4 py-4">{e.events.filter(x=>x.status==="Needs review").length}</td><td className="px-4 py-4">{e.refreshers}</td><td className="px-4 py-4 font-bold">{money(sum(e.costs.slice(1)))}</td><td className="px-4 py-4 font-bold">{money(sum(e.costs))}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+      <div className="mt-6 space-y-3">{employees.map(e=><details key={e.name} className={panel+" group"}>
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 [&::-webkit-details-marker]:hidden"><div><h3 className="font-extrabold">{e.name}</h3><p className="mt-1 text-xs text-[#52667a]">Evidence · corrective training · cost details</p></div><span aria-hidden="true" className="text-xl transition group-open:rotate-180">⌄</span></summary>
+        <div className="grid gap-6 border-t border-[#dfe7ef] p-5 lg:grid-cols-[1.6fr_1fr]">
+          <div><h4 className="font-extrabold">SixthSail issue log</h4><div className="mt-3 divide-y divide-[#e9eff5]">{e.events.map((event,i)=><div key={i} className="py-3 first:pt-0"><div className="flex flex-wrap items-center justify-between gap-2"><p className="font-bold">{event.category}</p><span className={"rounded-full px-2.5 py-1 text-xs font-bold "+(event.status==="Confirmed"?"bg-[#e6f4eb] text-[#216943]":"bg-[#fff2d5] text-[#805710]")}>{event.status}</span></div><p className="mt-1 text-xs text-[#52667a]">{event.date} · {event.source}</p><p className="mt-2 text-sm">Training: {event.chapter}</p><p className="text-xs text-[#52667a]">{event.status==="Needs review"?"Cause/cost not attributed until reviewed":"Verified sample incremental cost: "+money(event.cost)}</p></div>)}</div>
+          <h4 className="mt-6 font-extrabold">Refresher history</h4><div className="mt-2 divide-y divide-[#e9eff5]">{e.history.map((r,i)=><div key={i} className="flex items-center justify-between gap-2 py-2 text-sm"><span>Chapter {r.chapter} · {r.date}</span><strong>{r.score}%</strong></div>)}</div></div>
+          <div><h4 className="font-extrabold">Employee cost breakdown</h4><div className="mt-3 space-y-3">{e.costs.map(c=><div key={c.label} className="flex items-start justify-between gap-3 text-sm"><span className="text-[#52667a]">{c.label}</span><strong className="shrink-0 tabular-nums">{money(c.amount)}</strong></div>)}<div className="flex justify-between border-t border-[#dfe7ef] pt-3 font-extrabold"><span>Total</span><span>{money(sum(e.costs))}</span></div></div><p className="mt-5 rounded-lg bg-[#f0f5fa] p-3 text-xs leading-relaxed text-[#52667a]">Operational cost is not a wage deduction or proof of employee fault. Separate previously counted payroll from genuinely additional cost; equipment failures require verified cause and supporting evidence.</p></div>
+        </div>
+      </details>)}</div>
+    </div>
+  </div>;
+}
