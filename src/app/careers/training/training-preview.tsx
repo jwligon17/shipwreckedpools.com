@@ -12,6 +12,7 @@ import { chapterSevenQuestions } from "./chapter-seven-content";
 import { chapterEightQuestions } from "./chapter-eight-content";
 import { chapterNineQuestions } from "./chapter-nine-content";
 import { chapterTenQuestions } from "./chapter-ten-content";
+import { chapterElevenQuestions } from "./chapter-eleven-content";
 
 const parts = [
   { title: "Company Foundations", chapters: ["The Shipwrecked Standard", "Safety and Risk Management", "Daily Preparation and Route Management"] },
@@ -25,8 +26,8 @@ const parts = [
 
 type Question = { id: string; text: string; options: string[]; correct: string; seconds: number };
 type Answer = { id: string; text: string; selection: string | null; correct: boolean; elapsed: number; limit: number };
-type ChapterNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-const availableChapters: readonly ChapterNumber[] = [1,2,3,4,5,6,7,8,9,10];
+type ChapterNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
+const availableChapters: readonly ChapterNumber[] = [1,2,3,4,5,6,7,8,9,10,11];
 const chapterNames=parts.flatMap(part=>part.chapters);
 type Attempt = { chapter: ChapterNumber; kind: "Initial" | "Refresher"; date: string; score: number; answers: Answer[] };
 const mockQuestions: Question[] = [
@@ -102,7 +103,7 @@ function Notice({ children }: { children: React.ReactNode }) {
 
 export function EmployeePreview() {
   const [activeChapter, setActiveChapter] = useState<ChapterNumber>(1);
-  const [reviewedByChapter,setReviewedByChapter] = useState<Record<ChapterNumber,boolean>>({1:false,2:false,3:false,4:false,5:false,6:false,7:false,8:false,9:false,10:false});
+  const [reviewedByChapter,setReviewedByChapter] = useState<Record<ChapterNumber,boolean>>({1:false,2:false,3:false,4:false,5:false,6:false,7:false,8:false,9:false,10:false,11:false});
   const reviewed=reviewedByChapter[activeChapter];
   const setReviewedOne=useCallback((done:boolean)=>setReviewedByChapter(old=>old[1]===done?old:{...old,1:done}),[]);
   const setReviewedTwo=useCallback((done:boolean)=>setReviewedByChapter(old=>old[2]===done?old:{...old,2:done}),[]);
@@ -114,7 +115,8 @@ export function EmployeePreview() {
   const setReviewedEight=useCallback((done:boolean)=>setReviewedByChapter(old=>old[8]===done?old:{...old,8:done}),[]);
   const setReviewedNine=useCallback((done:boolean)=>setReviewedByChapter(old=>old[9]===done?old:{...old,9:done}),[]);
   const setReviewedTen=useCallback((done:boolean)=>setReviewedByChapter(old=>old[10]===done?old:{...old,10:done}),[]);
-  const questionBank=activeChapter===1?mockQuestions:activeChapter===2?chapterTwoQuestions:activeChapter===3?chapterThreeQuestions:activeChapter===4?chapterFourQuestions:activeChapter===5?chapterFiveQuestions:activeChapter===6?chapterSixQuestions:activeChapter===7?chapterSevenQuestions:activeChapter===8?chapterEightQuestions:activeChapter===9?chapterNineQuestions:chapterTenQuestions;
+  const setReviewedEleven=useCallback((done:boolean)=>setReviewedByChapter(old=>old[11]===done?old:{...old,11:done}),[]);
+  const questionBank=activeChapter===1?mockQuestions:activeChapter===2?chapterTwoQuestions:activeChapter===3?chapterThreeQuestions:activeChapter===4?chapterFourQuestions:activeChapter===5?chapterFiveQuestions:activeChapter===6?chapterSixQuestions:activeChapter===7?chapterSevenQuestions:activeChapter===8?chapterEightQuestions:activeChapter===9?chapterNineQuestions:activeChapter===10?chapterTenQuestions:chapterElevenQuestions;
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<Answer[]>([]);
@@ -133,8 +135,9 @@ export function EmployeePreview() {
   const lessonEight=useRef<HTMLElement>(null);
   const lessonNine=useRef<HTMLElement>(null);
   const lessonTen=useRef<HTMLElement>(null);
+  const lessonEleven=useRef<HTMLElement>(null);
   function openLesson(chapter:ChapterNumber) {
-    (chapter===1?lessonOne:chapter===2?lessonTwo:chapter===3?lessonThree:chapter===4?lessonFour:chapter===5?lessonFive:chapter===6?lessonSix:chapter===7?lessonSeven:chapter===8?lessonEight:chapter===9?lessonNine:lessonTen).current?.scrollIntoView({behavior:"smooth",block:"start"});
+    (chapter===1?lessonOne:chapter===2?lessonTwo:chapter===3?lessonThree:chapter===4?lessonFour:chapter===5?lessonFive:chapter===6?lessonSix:chapter===7?lessonSeven:chapter===8?lessonEight:chapter===9?lessonNine:chapter===10?lessonTen:lessonEleven).current?.scrollIntoView({behavior:"smooth",block:"start"});
   }
   function chooseChapter(chapter:ChapterNumber,scroll=false) {
     if(stage==="test")return;
@@ -244,6 +247,9 @@ export function EmployeePreview() {
       </section>
       <section ref={lessonTen} hidden={stage==="test"||activeChapter!==10} className={panel + " mt-8 scroll-mt-36 overflow-hidden"}>
         <ChapterLesson chapter={10} onReviewedChange={setReviewedTen} onOpenAssessment={openAssessment}/>
+      </section>
+      <section ref={lessonEleven} hidden={stage==="test"||activeChapter!==11} className={panel + " mt-8 scroll-mt-36 overflow-hidden"}>
+        <ChapterLesson chapter={11} onReviewedChange={setReviewedEleven} onOpenAssessment={openAssessment}/>
       </section>
       <section ref={assessment} aria-labelledby="chapter-assessment" className={panel + " mt-10 scroll-mt-36 overflow-hidden border-[#b9cce0]"}>
         <div className="border-b border-[#dfe7ef] bg-[#123654] px-5 py-5 text-white md:px-7"><p className="text-xs font-bold uppercase tracking-wide text-[#c4d9ed]">Chapter {activeChapter} · Timed test</p><h2 id="chapter-assessment" className="mt-1 text-2xl font-extrabold text-white">Assessment</h2><p className="mt-1 text-sm text-[#e4eef7]">This is separate from the training activities.</p></div>
