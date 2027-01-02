@@ -13,6 +13,7 @@ import { chapterNineCards } from "./chapter-nine-content";
 import { chapterTenCards } from "./chapter-ten-content";
 import { chapterElevenCards } from "./chapter-eleven-content";
 import { chapterTwelveCards } from "./chapter-twelve-content";
+import { chapterThirteenCards } from "./chapter-thirteen-content";
 
 type Check = { prompt: string; choices: string[]; correct: number; why: string };
 export type LessonCard = {
@@ -369,10 +370,10 @@ function Visual({card}: {card:LessonCard}) {
   </div>;
 }
 
-export function ChapterLesson({chapter,onReviewedChange,onOpenAssessment}:{chapter:1|2|3|4|5|6|7|8|9|10|11|12;onReviewedChange:(reviewed:boolean)=>void;onOpenAssessment:()=>void}) {
-  const cards=chapter===1?chapterOneCards:chapter===2?chapterTwoCards:chapter===3?chapterThreeCards:chapter===4?chapterFourCards:chapter===5?chapterFiveCards:chapter===6?chapterSixCards:chapter===7?chapterSevenCards:chapter===8?chapterEightCards:chapter===9?chapterNineCards:chapter===10?chapterTenCards:chapter===11?chapterElevenCards:chapterTwelveCards;
-  const title=chapter===1?"The Shipwrecked Standard":chapter===2?"Safety and Risk Management":chapter===3?"Daily Preparation and Route Management":chapter===4?"The Anatomy of a Swimming Pool":chapter===5?"Surface Cleaning and Skimmer Baskets":chapter===6?"Brushing and Vacuuming":chapter===7?"Automatic and Robotic Cleaners":chapter===8?"Pool Pumps and Circulation":chapter===9?"Pool Filtration Systems":chapter===10?"Pool Automation and Auxiliary Equipment":chapter===11?"Water Chemistry Fundamentals":"Water Testing and Measurement";
-  const storageKey=chapter===1?"shipwrecked-academy-public-preview-ch1-v2":chapter===2?"shipwrecked-academy-public-preview-ch2-v1":chapter===3?"shipwrecked-academy-public-preview-ch3-v1":chapter===4?"shipwrecked-academy-public-preview-ch4-v1":chapter===5?"shipwrecked-academy-public-preview-ch5-v1":chapter===6?"shipwrecked-academy-public-preview-ch6-v1":chapter===7?"shipwrecked-academy-public-preview-ch7-v1":chapter===8?"shipwrecked-academy-public-preview-ch8-v1":chapter===9?"shipwrecked-academy-public-preview-ch9-v1":chapter===10?"shipwrecked-academy-public-preview-ch10-v1":chapter===11?"shipwrecked-academy-public-preview-ch11-v1":"shipwrecked-academy-public-preview-ch12-v1";
+export function ChapterLesson({chapter,onReviewedChange,onOpenAssessment}:{chapter:1|2|3|4|5|6|7|8|9|10|11|12|13;onReviewedChange:(reviewed:boolean)=>void;onOpenAssessment:()=>void}) {
+  const cards=chapter===1?chapterOneCards:chapter===2?chapterTwoCards:chapter===3?chapterThreeCards:chapter===4?chapterFourCards:chapter===5?chapterFiveCards:chapter===6?chapterSixCards:chapter===7?chapterSevenCards:chapter===8?chapterEightCards:chapter===9?chapterNineCards:chapter===10?chapterTenCards:chapter===11?chapterElevenCards:chapter===12?chapterTwelveCards:chapterThirteenCards;
+  const title=chapter===1?"The Shipwrecked Standard":chapter===2?"Safety and Risk Management":chapter===3?"Daily Preparation and Route Management":chapter===4?"The Anatomy of a Swimming Pool":chapter===5?"Surface Cleaning and Skimmer Baskets":chapter===6?"Brushing and Vacuuming":chapter===7?"Automatic and Robotic Cleaners":chapter===8?"Pool Pumps and Circulation":chapter===9?"Pool Filtration Systems":chapter===10?"Pool Automation and Auxiliary Equipment":chapter===11?"Water Chemistry Fundamentals":chapter===12?"Water Testing and Measurement":"Chemical Selection and Dosing";
+  const storageKey=chapter===1?"shipwrecked-academy-public-preview-ch1-v2":chapter===2?"shipwrecked-academy-public-preview-ch2-v1":chapter===3?"shipwrecked-academy-public-preview-ch3-v1":chapter===4?"shipwrecked-academy-public-preview-ch4-v1":chapter===5?"shipwrecked-academy-public-preview-ch5-v1":chapter===6?"shipwrecked-academy-public-preview-ch6-v1":chapter===7?"shipwrecked-academy-public-preview-ch7-v1":chapter===8?"shipwrecked-academy-public-preview-ch8-v1":chapter===9?"shipwrecked-academy-public-preview-ch9-v1":chapter===10?"shipwrecked-academy-public-preview-ch10-v1":chapter===11?"shipwrecked-academy-public-preview-ch11-v1":chapter===12?"shipwrecked-academy-public-preview-ch12-v1":"shipwrecked-academy-public-preview-ch13-v1";
   const [progress,setProgress]=useState<Progress>(initialProgress);
   const [ready,setReady]=useState(false);
   const [selection,setSelection]=useState<number|null>(null);
@@ -490,7 +491,7 @@ export function ChapterLesson({chapter,onReviewedChange,onOpenAssessment}:{chapt
       <div className="sw-lesson-pop rounded-2xl border border-[#d2e9dc] bg-gradient-to-br from-[#e7f5ed] to-white p-6 text-center">
         <div aria-hidden="true" className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-4 border-[#accfb9] bg-[#d5eddf] text-4xl font-black text-[#216943]">★</div>
         <h3 ref={completionFocus} tabIndex={-1} className="mt-4 text-2xl font-extrabold focus:outline-none">Nice work! Chapter {chapter} is done.</h3>
-        <p className="mt-2 text-sm font-semibold text-[#216943]">{chapter===1?"Shipwrecked Standard":chapter===2?"Safety Basics":chapter===3?"Route Ready":chapter===4?"Pool Parts":chapter===5?"Surface Ready":chapter===6?"Floor & Walls Ready":chapter===7?"Robot Ready":chapter===8?"Circulation Ready":chapter===9?"Filter Ready":chapter===10?"Equipment Ready":chapter===11?"Water Chemistry Basics":"Testing Ready"} badge earned</p>
+        <p className="mt-2 text-sm font-semibold text-[#216943]">{chapter===1?"Shipwrecked Standard":chapter===2?"Safety Basics":chapter===3?"Route Ready":chapter===4?"Pool Parts":chapter===5?"Surface Ready":chapter===6?"Floor & Walls Ready":chapter===7?"Robot Ready":chapter===8?"Circulation Ready":chapter===9?"Filter Ready":chapter===10?"Equipment Ready":chapter===11?"Water Chemistry Basics":chapter===12?"Testing Ready":"Dosing Ready"} badge earned</p>
         <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#52667a]">You've finished all {chapter===1?"eight":cards.length} activities! Next, take the timed test. You'll also need to show what you can do on the job.</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2"><button type="button" onClick={onOpenAssessment} className={primary}>Go to Chapter {chapter} assessment →</button><button type="button" onClick={()=>go(0)} className={secondary}>Review chapter again</button></div>
       </div>

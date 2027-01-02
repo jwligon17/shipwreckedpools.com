@@ -14,6 +14,7 @@ import { chapterNineQuestions } from "./chapter-nine-content";
 import { chapterTenQuestions } from "./chapter-ten-content";
 import { chapterElevenQuestions } from "./chapter-eleven-content";
 import { chapterTwelveQuestions } from "./chapter-twelve-content";
+import { chapterThirteenQuestions } from "./chapter-thirteen-content";
 
 const parts = [
   { title: "Company Foundations", chapters: ["The Shipwrecked Standard", "Safety and Risk Management", "Daily Preparation and Route Management"] },
@@ -27,8 +28,8 @@ const parts = [
 
 type Question = { id: string; text: string; options: string[]; correct: string; seconds: number };
 type Answer = { id: string; text: string; selection: string | null; correct: boolean; elapsed: number; limit: number };
-type ChapterNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
-const availableChapters: readonly ChapterNumber[] = [1,2,3,4,5,6,7,8,9,10,11,12];
+type ChapterNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13;
+const availableChapters: readonly ChapterNumber[] = [1,2,3,4,5,6,7,8,9,10,11,12,13];
 const chapterNames=parts.flatMap(part=>part.chapters);
 type Attempt = { chapter: ChapterNumber; kind: "Initial" | "Refresher"; date: string; score: number; answers: Answer[] };
 const mockQuestions: Question[] = [
@@ -104,7 +105,7 @@ function Notice({ children }: { children: React.ReactNode }) {
 
 export function EmployeePreview() {
   const [activeChapter, setActiveChapter] = useState<ChapterNumber>(1);
-  const [reviewedByChapter,setReviewedByChapter] = useState<Record<ChapterNumber,boolean>>({1:false,2:false,3:false,4:false,5:false,6:false,7:false,8:false,9:false,10:false,11:false,12:false});
+  const [reviewedByChapter,setReviewedByChapter] = useState<Record<ChapterNumber,boolean>>({1:false,2:false,3:false,4:false,5:false,6:false,7:false,8:false,9:false,10:false,11:false,12:false,13:false});
   const reviewed=reviewedByChapter[activeChapter];
   const setReviewedOne=useCallback((done:boolean)=>setReviewedByChapter(old=>old[1]===done?old:{...old,1:done}),[]);
   const setReviewedTwo=useCallback((done:boolean)=>setReviewedByChapter(old=>old[2]===done?old:{...old,2:done}),[]);
@@ -118,7 +119,8 @@ export function EmployeePreview() {
   const setReviewedTen=useCallback((done:boolean)=>setReviewedByChapter(old=>old[10]===done?old:{...old,10:done}),[]);
   const setReviewedEleven=useCallback((done:boolean)=>setReviewedByChapter(old=>old[11]===done?old:{...old,11:done}),[]);
   const setReviewedTwelve=useCallback((done:boolean)=>setReviewedByChapter(old=>old[12]===done?old:{...old,12:done}),[]);
-  const questionBank=activeChapter===1?mockQuestions:activeChapter===2?chapterTwoQuestions:activeChapter===3?chapterThreeQuestions:activeChapter===4?chapterFourQuestions:activeChapter===5?chapterFiveQuestions:activeChapter===6?chapterSixQuestions:activeChapter===7?chapterSevenQuestions:activeChapter===8?chapterEightQuestions:activeChapter===9?chapterNineQuestions:activeChapter===10?chapterTenQuestions:activeChapter===11?chapterElevenQuestions:chapterTwelveQuestions;
+  const setReviewedThirteen=useCallback((done:boolean)=>setReviewedByChapter(old=>old[13]===done?old:{...old,13:done}),[]);
+  const questionBank=activeChapter===1?mockQuestions:activeChapter===2?chapterTwoQuestions:activeChapter===3?chapterThreeQuestions:activeChapter===4?chapterFourQuestions:activeChapter===5?chapterFiveQuestions:activeChapter===6?chapterSixQuestions:activeChapter===7?chapterSevenQuestions:activeChapter===8?chapterEightQuestions:activeChapter===9?chapterNineQuestions:activeChapter===10?chapterTenQuestions:activeChapter===11?chapterElevenQuestions:activeChapter===12?chapterTwelveQuestions:chapterThirteenQuestions;
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<Answer[]>([]);
@@ -139,8 +141,9 @@ export function EmployeePreview() {
   const lessonTen=useRef<HTMLElement>(null);
   const lessonEleven=useRef<HTMLElement>(null);
   const lessonTwelve=useRef<HTMLElement>(null);
+  const lessonThirteen=useRef<HTMLElement>(null);
   function openLesson(chapter:ChapterNumber) {
-    (chapter===1?lessonOne:chapter===2?lessonTwo:chapter===3?lessonThree:chapter===4?lessonFour:chapter===5?lessonFive:chapter===6?lessonSix:chapter===7?lessonSeven:chapter===8?lessonEight:chapter===9?lessonNine:chapter===10?lessonTen:chapter===11?lessonEleven:lessonTwelve).current?.scrollIntoView({behavior:"smooth",block:"start"});
+    (chapter===1?lessonOne:chapter===2?lessonTwo:chapter===3?lessonThree:chapter===4?lessonFour:chapter===5?lessonFive:chapter===6?lessonSix:chapter===7?lessonSeven:chapter===8?lessonEight:chapter===9?lessonNine:chapter===10?lessonTen:chapter===11?lessonEleven:chapter===12?lessonTwelve:lessonThirteen).current?.scrollIntoView({behavior:"smooth",block:"start"});
   }
   function chooseChapter(chapter:ChapterNumber,scroll=false) {
     if(stage==="test")return;
@@ -256,6 +259,9 @@ export function EmployeePreview() {
       </section>
       <section ref={lessonTwelve} hidden={stage==="test"||activeChapter!==12} className={panel + " mt-8 scroll-mt-36 overflow-hidden"}>
         <ChapterLesson chapter={12} onReviewedChange={setReviewedTwelve} onOpenAssessment={openAssessment}/>
+      </section>
+      <section ref={lessonThirteen} hidden={stage==="test"||activeChapter!==13} className={panel + " mt-8 scroll-mt-36 overflow-hidden"}>
+        <ChapterLesson chapter={13} onReviewedChange={setReviewedThirteen} onOpenAssessment={openAssessment}/>
       </section>
       <section ref={assessment} aria-labelledby="chapter-assessment" className={panel + " mt-10 scroll-mt-36 overflow-hidden border-[#b9cce0]"}>
         <div className="border-b border-[#dfe7ef] bg-[#123654] px-5 py-5 text-white md:px-7"><p className="text-xs font-bold uppercase tracking-wide text-[#c4d9ed]">Chapter {activeChapter} · Timed test</p><h2 id="chapter-assessment" className="mt-1 text-2xl font-extrabold text-white">Assessment</h2><p className="mt-1 text-sm text-[#e4eef7]">This is separate from the training activities.</p></div>
