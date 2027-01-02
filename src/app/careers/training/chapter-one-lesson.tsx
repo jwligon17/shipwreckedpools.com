@@ -9,6 +9,7 @@ import { chapterFiveCards } from "./chapter-five-content";
 import { chapterSixCards } from "./chapter-six-content";
 import { chapterSevenCards } from "./chapter-seven-content";
 import { chapterEightCards } from "./chapter-eight-content";
+import { chapterNineCards } from "./chapter-nine-content";
 
 type Check = { prompt: string; choices: string[]; correct: number; why: string };
 export type LessonCard = {
@@ -365,10 +366,10 @@ function Visual({card}: {card:LessonCard}) {
   </div>;
 }
 
-export function ChapterLesson({chapter,onReviewedChange,onOpenAssessment}:{chapter:1|2|3|4|5|6|7|8;onReviewedChange:(reviewed:boolean)=>void;onOpenAssessment:()=>void}) {
-  const cards=chapter===1?chapterOneCards:chapter===2?chapterTwoCards:chapter===3?chapterThreeCards:chapter===4?chapterFourCards:chapter===5?chapterFiveCards:chapter===6?chapterSixCards:chapter===7?chapterSevenCards:chapterEightCards;
-  const title=chapter===1?"The Shipwrecked Standard":chapter===2?"Safety and Risk Management":chapter===3?"Daily Preparation and Route Management":chapter===4?"The Anatomy of a Swimming Pool":chapter===5?"Surface Cleaning and Skimmer Baskets":chapter===6?"Brushing and Vacuuming":chapter===7?"Automatic and Robotic Cleaners":"Pool Pumps and Circulation";
-  const storageKey=chapter===1?"shipwrecked-academy-public-preview-ch1-v2":chapter===2?"shipwrecked-academy-public-preview-ch2-v1":chapter===3?"shipwrecked-academy-public-preview-ch3-v1":chapter===4?"shipwrecked-academy-public-preview-ch4-v1":chapter===5?"shipwrecked-academy-public-preview-ch5-v1":chapter===6?"shipwrecked-academy-public-preview-ch6-v1":chapter===7?"shipwrecked-academy-public-preview-ch7-v1":"shipwrecked-academy-public-preview-ch8-v1";
+export function ChapterLesson({chapter,onReviewedChange,onOpenAssessment}:{chapter:1|2|3|4|5|6|7|8|9;onReviewedChange:(reviewed:boolean)=>void;onOpenAssessment:()=>void}) {
+  const cards=chapter===1?chapterOneCards:chapter===2?chapterTwoCards:chapter===3?chapterThreeCards:chapter===4?chapterFourCards:chapter===5?chapterFiveCards:chapter===6?chapterSixCards:chapter===7?chapterSevenCards:chapter===8?chapterEightCards:chapterNineCards;
+  const title=chapter===1?"The Shipwrecked Standard":chapter===2?"Safety and Risk Management":chapter===3?"Daily Preparation and Route Management":chapter===4?"The Anatomy of a Swimming Pool":chapter===5?"Surface Cleaning and Skimmer Baskets":chapter===6?"Brushing and Vacuuming":chapter===7?"Automatic and Robotic Cleaners":chapter===8?"Pool Pumps and Circulation":"Pool Filtration Systems";
+  const storageKey=chapter===1?"shipwrecked-academy-public-preview-ch1-v2":chapter===2?"shipwrecked-academy-public-preview-ch2-v1":chapter===3?"shipwrecked-academy-public-preview-ch3-v1":chapter===4?"shipwrecked-academy-public-preview-ch4-v1":chapter===5?"shipwrecked-academy-public-preview-ch5-v1":chapter===6?"shipwrecked-academy-public-preview-ch6-v1":chapter===7?"shipwrecked-academy-public-preview-ch7-v1":chapter===8?"shipwrecked-academy-public-preview-ch8-v1":"shipwrecked-academy-public-preview-ch9-v1";
   const [progress,setProgress]=useState<Progress>(initialProgress);
   const [ready,setReady]=useState(false);
   const [selection,setSelection]=useState<number|null>(null);
@@ -486,7 +487,7 @@ export function ChapterLesson({chapter,onReviewedChange,onOpenAssessment}:{chapt
       <div className="sw-lesson-pop rounded-2xl border border-[#d2e9dc] bg-gradient-to-br from-[#e7f5ed] to-white p-6 text-center">
         <div aria-hidden="true" className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-4 border-[#accfb9] bg-[#d5eddf] text-4xl font-black text-[#216943]">★</div>
         <h3 ref={completionFocus} tabIndex={-1} className="mt-4 text-2xl font-extrabold focus:outline-none">Nice work! Chapter {chapter} is done.</h3>
-        <p className="mt-2 text-sm font-semibold text-[#216943]">{chapter===1?"Shipwrecked Standard":chapter===2?"Safety Basics":chapter===3?"Route Ready":chapter===4?"Pool Parts":chapter===5?"Surface Ready":chapter===6?"Floor & Walls Ready":chapter===7?"Robot Ready":"Circulation Ready"} badge earned</p>
+        <p className="mt-2 text-sm font-semibold text-[#216943]">{chapter===1?"Shipwrecked Standard":chapter===2?"Safety Basics":chapter===3?"Route Ready":chapter===4?"Pool Parts":chapter===5?"Surface Ready":chapter===6?"Floor & Walls Ready":chapter===7?"Robot Ready":chapter===8?"Circulation Ready":"Filter Ready"} badge earned</p>
         <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#52667a]">You've finished all {chapter===1?"eight":cards.length} activities! Next, take the timed test. You'll also need to show what you can do on the job.</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2"><button type="button" onClick={onOpenAssessment} className={primary}>Go to Chapter {chapter} assessment →</button><button type="button" onClick={()=>go(0)} className={secondary}>Review chapter again</button></div>
       </div>
